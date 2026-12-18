@@ -1,0 +1,29 @@
+---
+/** Símbolo e nome da empresa. O símbolo é provisório até a definição da identidade. */
+interface Props { tamanho?: number }
+const { tamanho = 26 } = Astro.props;
+---
+<span class="marca">
+  <svg class="simbolo" width={tamanho} height={tamanho} viewBox="0 0 32 32" aria-hidden="true">
+    <path d="M16 3 L28 10 L28 22 L16 29 L4 22 L4 10 Z M4 10 L16 17 L28 10 M16 17 L16 29" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+  </svg>
+  <span class="nome">Acimar Marins</span>
+</span>
+
+<style>
+  .marca {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 800;
+    font-stretch: 125%;
+    font-size: 15px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .simbolo { color: var(--cobre-claro); flex: none; }
+  @media (max-width: 380px) {
+    .marca { font-size: 13px; letter-spacing: 0.04em; }
+  }
+</style>

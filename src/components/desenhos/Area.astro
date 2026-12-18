@@ -1,0 +1,113 @@
+---
+/**
+ * Desenhos técnicos das áreas e dos registros, em vista de detalhe (240 × 160).
+ * Traços com pathLength="1" podem ser desenhados ao entrar na tela
+ * (classe .traco, controlada por src/scripts/revelar.js).
+ */
+interface Props { nome: 'frio' | 'camara' | 'disjuntor' | 'registro' | 'alvenaria' | 'perfil' }
+const { nome } = Astro.props;
+const aletas = Array.from({ length: 23 }, (_, i) => 36 + i * 8);
+const disjuntores = Array.from({ length: 6 }, (_, i) => 58 + i * 22);
+---
+<svg class="desenho" viewBox="0 0 240 160" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round" stroke-linecap="round">
+  {nome === 'frio' && (
+    <g>
+      <rect class="traco" pathLength="1" x="24" y="30" width="192" height="76" />
+      <path class="traco" pathLength="1" d="M24 44h192M24 92h192" />
+      <circle class="traco" pathLength="1" cx="88" cy="68" r="20" />
+      <circle class="traco" pathLength="1" cx="152" cy="68" r="20" />
+      <g class="fino">
+        {[88, 152].map((cx) => (
+          <g>
+            <circle cx={cx} cy="68" r="4" />
+            <path d={`M${cx} 64c6-8 14-6 16 0M${cx + 4} 68c8 6 6 14 0 16M${cx} 72c-6 8-14 6-16 0M${cx - 4} 68c-8-6-6-14 0-16`} />
+          </g>
+        ))}
+        {aletas.map((x) => <path d={`M${x} 96v8`} />)}
+      </g>
+      <path class="traco cobre" pathLength="1" d="M216 54h10a6 6 0 0 1 6 6v62M216 64h4a4 4 0 0 1 4 4v54" />
+      <path class="traco" pathLength="1" d="M60 106v18M180 106v18M48 124h144" />
+      <path class="cota" d="M24 18h192M24 14v8M216 14v8" />
+    </g>
+  )}
+  {nome === 'disjuntor' && (
+    <g>
+      <rect class="traco" pathLength="1" x="40" y="16" width="160" height="128" />
+      <rect class="traco" pathLength="1" x="50" y="26" width="140" height="108" />
+      <path class="traco cobre" pathLength="1" d="M58 44h124M58 50h124" />
+      {disjuntores.map((x) => (
+        <g>
+          <rect class="traco" pathLength="1" x={x} y="62" width="16" height="34" />
+          <rect class="fino" x={x + 5} y="70" width="6" height="10" />
+          <path class="fino" d={`M${x + 8} 50v12`} />
+          <path class="traco" pathLength="1" d={`M${x + 8} 96v${22 + (x % 3) * 2}`} />
+        </g>
+      ))}
+      <path class="fino" d="M58 124h124" />
+      <path class="cota" d="M28 16v128M24 16h8M24 144h8" />
+    </g>
+  )}
+  {nome === 'registro' && (
+    <g>
+      <path class="traco" pathLength="1" d="M12 118l72-42M20 124l72-42" />
+      <path class="traco" pathLength="1" d="M84 76l8-4 16 9-8 5zM92 82l8 5" />
+      <path class="traco" pathLength="1" d="M108 81l64-37M116 86l64-37" />
+      <path class="traco" pathLength="1" d="M96 70V44M104 75V48" />
+      <ellipse class="traco" pathLength="1" cx="100" cy="40" rx="14" ry="7" />
+      <path class="fino" d="M86 40h28M100 33v14" />
+      <path class="traco" pathLength="1" d="M172 44l12-7 8 5-12 7zM184 37V14M192 42V18" />
+      <path class="traco" pathLength="1" d="M180 49l12 7v54M188 46l12 7v52" />
+      <path class="traco" pathLength="1" d="M192 110l8-5" />
+      <path class="traco frio" pathLength="1" d="M28 112l44-26M124 78l36-21" />
+      <path class="cota" d="M12 140l60-35M12 136v8M72 101v8" />
+    </g>
+  )}
+  {nome === 'camara' && (
+    <g>
+      <rect class="traco" pathLength="1" x="20" y="26" width="200" height="108" />
+      <path class="traco fino" pathLength="1" d="M60 26v108M100 26v108M180 26v108M140 26v24" />
+      <rect class="traco" pathLength="1" x="104" y="50" width="72" height="84" />
+      <path class="traco fino" pathLength="1" d="M108 54h64v80M108 54v80" />
+      <path class="traco" pathLength="1" d="M104 62h-4v8h4M104 112h-4v8h4" />
+      <path class="traco cobre" pathLength="1" d="M168 86v20M164 86h4M164 106h4" />
+      <rect class="traco cobre" pathLength="1" x="124" y="32" width="32" height="12" />
+      <path class="traco" pathLength="1" d="M8 134h224" />
+      <path class="cota" d="M20 14h200M20 10v8M220 10v8M232 26v108M228 26h8M228 134h8" />
+    </g>
+  )}
+  {nome === 'alvenaria' && (
+    <g>
+      <rect class="traco" pathLength="1" x="28" y="28" width="150" height="104" />
+      <g class="fino">
+        {[41, 54, 67, 80, 93, 106, 119].map((y) => <path d={`M28 ${y}h150`} />)}
+        {[28, 41, 54, 67, 80, 93, 106, 119].map((y, i) => (
+          <path d={Array.from({ length: 5 }, (_, k) => `M${(i % 2 ? 43 : 58) + k * 30} ${y}v13`).filter((_, k) => (i % 2 ? 43 : 58) + k * 30 < 178).join('')} />
+        ))}
+      </g>
+      <path class="traco" pathLength="1" d="M178 28h8v104h-8" />
+      <path class="traco cobre" pathLength="1" d="M206 20v86M201 106h10l-5 10z" />
+      <path class="traco cobre" pathLength="1" d="M198 20h16" />
+      <path class="traco" pathLength="1" d="M12 132h216" />
+      <path class="cota" d="M28 146h158M28 142v8M186 142v8" />
+    </g>
+  )}
+  {nome === 'perfil' && (
+    <g>
+      <path class="traco" pathLength="1" d="M16 116L120 40l104 76z" />
+      <path class="traco" pathLength="1" d="M16 116h208" />
+      <path class="traco" pathLength="1" d="M42 116l26-38M68 78l26 38M94 116l26-76M120 40l26 76M146 116l26-38M172 78l26 38" />
+      <path class="traco" pathLength="1" d="M68 78v38M172 78v38M120 40v76" />
+      {[16, 42, 68, 94, 120, 146, 172, 198, 224].map((x) => <circle class="fino" cx={x} cy="116" r="2" />)}
+      <path class="traco cobre" pathLength="1" d="M200 18h24v5h-9.5v14H224v5h-24v-5h9.5V23H200z" />
+      <path class="cota" d="M16 134h208M16 130v8M224 130v8" />
+    </g>
+  )}
+</svg>
+
+<style>
+  .desenho { width: 100%; height: auto; overflow: visible; }
+  .desenho :global(.fino) { stroke-width: 0.75; }
+  .desenho :global(.cota) { stroke-width: 0.6; stroke-dasharray: 2 2; opacity: 0.7; }
+  .desenho :global(.cobre) { stroke: var(--cobre); stroke-width: 1.6; }
+  .desenho :global(.frio) { stroke: var(--frio); stroke-width: 2.5; opacity: 0.55; }
+</style>

@@ -1,0 +1,63 @@
+---
+/**
+ * Faixa zebrada com o letreiro corrido das especialidades. É ornamento:
+ * as mesmas especialidades estão listadas, com estrutura, na seção seguinte,
+ * por isso o bloco inteiro fica oculto para leitores de tela.
+ */
+import { areas } from '../data/empresa.js';
+const itens = areas.flatMap((a) => a.especialidades);
+---
+<div class="letreiro" aria-hidden="true">
+  <div class="zebra"></div>
+  <div class="corredor">
+    {[0, 1].map(() => (
+      <ul class="trilho">
+        {itens.map((item) => <li>{item}</li>)}
+      </ul>
+    ))}
+  </div>
+  <div class="zebra"></div>
+</div>
+
+<style>
+  .letreiro { background: var(--grafite); color: var(--papel); overflow: hidden; }
+  .corredor {
+    display: flex;
+    width: max-content;
+    padding: clamp(14px, 1.6vw, 22px) 0;
+  }
+  .trilho { display: flex; flex: none; }
+  .trilho li {
+    display: flex;
+    align-items: center;
+    gap: clamp(20px, 2.4vw, 40px);
+    padding-right: clamp(20px, 2.4vw, 40px);
+    font-size: clamp(18px, 1.6vw, 26px);
+    font-weight: 800;
+    font-stretch: 118%;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  /* separador: losango de cobre, como o marcador das pranchas */
+  .trilho li::after {
+    content: "";
+    width: 10px;
+    height: 10px;
+    background: var(--cobre-claro);
+    transform: rotate(45deg);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .corredor { animation: correr 48s linear infinite; }
+    .letreiro:hover .corredor { animation-play-state: paused; }
+  }
+  @keyframes correr { to { transform: translateX(-50%); } }
+
+  /* Com movimento reduzido: uma só cópia, quebrando em linhas. */
+  @media (prefers-reduced-motion: reduce) {
+    .corredor { width: auto; padding-inline: var(--lado); }
+    .trilho { flex-wrap: wrap; row-gap: 8px; }
+    .trilho + .trilho { display: none; }
+  }
+</style>

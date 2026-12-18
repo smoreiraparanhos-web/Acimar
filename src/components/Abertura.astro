@@ -1,0 +1,215 @@
+---
+/**
+ * Abertura "Peça por peça": três componentes técnicos que se montam com a
+ * rolagem (src/scripts/montagem.js). O SVG de cada ato já traz o estado
+ * montado; sem JavaScript ou com movimento reduzido, os três aparecem prontos.
+ */
+import condensadora from '../desenhos/condensadora.svg?raw';
+import cabo from '../desenhos/cabo.svg?raw';
+import ramal from '../desenhos/ramal.svg?raw';
+
+const atos = [
+  {
+    area: 'Refrigeração',
+    texto: 'Refrigeração comercial e industrial, com montagem de câmaras frigoríficas.',
+    detalhe: 'Det. 01 · Unidade condensadora',
+    desenho: condensadora,
+  },
+  {
+    area: 'Elétrica',
+    texto: 'Instalação e manutenção de sistemas elétricos, do quadro de distribuição ao ponto de uso.',
+    detalhe: 'Det. 02 · Cabo de três condutores',
+    desenho: cabo,
+  },
+  {
+    area: 'Hidráulica',
+    texto: 'Instalação e manutenção de sistemas hidráulicos, da entrada de água aos pontos de consumo.',
+    detalhe: 'Det. 03 · Ramal de água fria',
+    desenho: ramal,
+  },
+];
+---
+<section class="abertura secao-escura" aria-labelledby="abertura-titulo" data-montagem>
+  <div class="palco">
+    <div class="fixo">
+      <div class="texto">
+        <div class="cab">
+          <p class="etiquetas">
+            <span class="etiqueta">Manutenção técnica</span>
+            <span class="etiqueta etiqueta-linha">Indústria · Comércio · Residência</span>
+          </p>
+          <h1 class="titulo-forte" id="abertura-titulo">Cada peça no seu lugar.</h1>
+          <p class="sub">Refrigeração, elétrica, hidráulica e obras para indústrias, comércios e residências, da instalação à manutenção.</p>
+        </div>
+        <div class="botoes">
+          <a class="btn" href="#orcamento">Pedir orçamento</a>
+          <a class="btn btn-linha" href="#especialidades">Especialidades</a>
+        </div>
+        <ol class="legenda">
+          {atos.map((ato, i) => (
+            <li class={i === 0 ? 'ativa' : undefined}><b>{ato.area}</b><span>{ato.texto}</span></li>
+          ))}
+        </ol>
+        <div class="progresso" aria-hidden="true"><span><i></i></span></div>
+      </div>
+
+      <div class="atos">
+        {atos.map((ato, i) => (
+          <figure class:list={['ato', { ativo: i === 0 }]}>
+            <figcaption class="det"><span>{ato.detalhe}</span><span class="esc" aria-hidden="true">Sem escala</span></figcaption>
+            <Fragment set:html={ato.desenho} />
+          </figure>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .abertura { background: var(--grafite); }
+  .palco { position: relative; height: 440vh; }
+  .fixo {
+    position: sticky;
+    top: var(--cab);
+    height: calc(100vh - var(--cab));
+    height: calc(100svh - var(--cab));
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(16px, 3vw, 56px);
+    align-items: center;
+    padding: clamp(16px, 3vw, 48px) var(--lado);
+    overflow: hidden;
+    /* papel quadriculado, esmaecido ao redor do desenho */
+    background-image:
+      radial-gradient(ellipse at 68% 52%, rgb(217 119 58 / 0.14), transparent 55%),
+      radial-gradient(ellipse at 65% 55%, rgb(22 25 28 / 0.2), var(--grafite) 78%),
+      linear-gradient(rgb(255 255 255 / 0.055) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(255 255 255 / 0.055) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+    background-position: 0 0, 0 0, -1px -1px, -1px -1px;
+  }
+  .etiquetas { margin-bottom: clamp(16px, 2vw, 28px); }
+  h1 {
+    font-size: clamp(38px, 5.6vw, 92px);
+    margin-bottom: 20px;
+  }
+  .sub {
+    max-width: 40ch;
+    margin-bottom: 24px;
+    color: var(--medio);
+    font-size: clamp(16px, 0.4vw + 14px, 20px);
+  }
+
+  .legenda { margin-top: 28px; border-top: 1px solid var(--linha); }
+  .legenda li {
+    display: grid;
+    grid-template-columns: 128px minmax(0, 1fr);
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--linha);
+    color: var(--medio);
+    font-size: 15px;
+    line-height: 1.45;
+    transition: color 0.3s;
+  }
+  .legenda b { justify-self: start; font-weight: 700; }
+  .legenda li.ativa { color: var(--papel); }
+  .legenda li.ativa b { box-shadow: inset 0 -3px var(--cobre); }
+
+  .progresso { display: flex; margin-top: 12px; }
+  .progresso span { position: relative; flex: 1; height: 2px; background: var(--linha); }
+  .progresso i { position: absolute; inset: 0 auto 0 0; width: calc(var(--p, 1) * 100%); background: var(--cobre); }
+
+  .atos { display: grid; height: 100%; align-items: center; }
+  .ato { grid-area: 1 / 1; display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+  .det {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--linha);
+    color: var(--medio);
+    font: 500 12px/1.4 var(--mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .ato :global(svg) {
+    width: 100%;
+    height: auto;
+    max-height: calc(100svh - var(--cab) - 120px);
+  }
+  .ato :global(.rot text) { font-size: 13px; }
+  /* chamadas do desenho em grafite claro sobre o fundo escuro */
+  .ato :global(.rot :is(text, circle)) { fill: var(--texto-escuro); }
+  .ato :global(.rot polyline) { stroke: #6F777C; }
+
+  /* Comportamento com JavaScript: um ato por vez, peças movidas pelo script. */
+  :global(html.js) .ato { opacity: 0; visibility: hidden; transition: opacity 0.45s, visibility 0s 0.45s; }
+  :global(html.js) .ato.ativo { opacity: 1; visibility: visible; transition: opacity 0.45s; }
+  :global(html.js) .ato :global(.rot) { opacity: var(--r, 1); }
+  :global(html.js) .ato :global(.trc .tr) { stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--t, 1)); }
+  :global(html.js) .ato :global(.trc rect) { opacity: var(--t, 1); }
+
+  /* Sem JavaScript ou com movimento reduzido: os três atos empilhados, prontos. */
+  :global(html:not(.js)) .palco { height: auto; }
+  :global(html:not(.js)) .fixo { position: relative; top: 0; height: auto; align-items: start; }
+  :global(html:not(.js)) .ato { grid-area: auto; margin-bottom: 32px; }
+  :global(html:not(.js)) .atos { height: auto; }
+  :global(html:not(.js)) .legenda li { color: var(--papel); }
+  :global(html:not(.js)) .progresso { display: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .palco { height: auto; }
+    .fixo { position: relative; top: 0; height: auto; align-items: start; }
+    .atos { height: auto; }
+    :global(html.js) .ato { grid-area: auto; margin-bottom: 32px; opacity: 1; visibility: visible; transition: none; }
+    .legenda li { color: var(--papel); }
+    .legenda li.ativa b { box-shadow: none; }
+    .progresso { display: none; }
+  }
+
+  @media (max-width: 900px) {
+    .fixo {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto minmax(0, 1fr) auto auto auto;
+      align-items: start;
+      gap: 8px;
+      padding-block: 16px;
+    }
+    .texto { display: contents; }
+    .cab { grid-row: 1; }
+    .atos { grid-row: 2; height: 100%; min-height: 0; }
+    .legenda { grid-row: 3; margin: 0; }
+    .progresso { grid-row: 4; margin-top: 0; }
+    .botoes { grid-row: 5; flex-wrap: nowrap; margin-top: 4px; }
+    .botoes .btn { flex: 1; padding: 0 12px; }
+    h1 { margin: 4px 0 4px; }
+    .etiquetas { margin-bottom: 8px; }
+    .etiqueta-linha { display: none; }
+    .sub { display: none; }
+    .ato { height: 100%; }
+    .ato :global(svg) { flex: 1 1 auto; height: 100%; max-height: none; min-height: 0; }
+    .legenda li { display: none; grid-template-columns: minmax(0, 1fr); gap: 2px; border: 0; padding: 4px 0 0; }
+    .legenda li.ativa { display: grid; }
+    :global(html:not(.js)) .legenda li { display: grid; }
+    :global(html:not(.js)) .fixo, :global(html:not(.js)) .atos { display: block; }
+    :global(html:not(.js)) .ato :global(svg) { height: auto; }
+  }
+  @media (max-width: 900px) and (min-height: 760px) {
+    .sub { display: block; margin: 0; font-size: 15px; }
+  }
+  @media (max-width: 900px) and (prefers-reduced-motion: reduce) {
+    .fixo, .atos { display: block; }
+    .ato :global(svg) { height: auto; }
+    .legenda li { display: grid; }
+    .botoes { margin-top: 16px; }
+  }
+  @media (max-width: 600px) {
+    .ato :global(.rot), .esc { display: none; }
+  }
+  @media (max-width: 600px) and (max-height: 700px) and (prefers-reduced-motion: no-preference) {
+    :global(html.js) .botoes { display: none; }
+  }
+  @media (max-width: 380px) {
+    .botoes .btn-linha { display: none; }
+  }
+</style>

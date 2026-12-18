@@ -1,0 +1,248 @@
+---
+/**
+ * Ficha de orçamento. O script (src/scripts/orcamento.js) monta a mensagem
+ * com os dados preenchidos e abre o WhatsApp. Sem JavaScript, a ficha fica
+ * oculta e o link direto para a conversa continua disponível.
+ */
+import { areas, segmentos, linkWhatsApp, empresa } from '../data/empresa.js';
+
+const situacoes = ['Equipamento parado', 'Funcionando com defeito', 'Serviço planejado'];
+const periodos = ['Qualquer horário', 'Manhã', 'Tarde'];
+const saudacao = 'Olá! Gostaria de pedir um orçamento.';
+---
+<section class="secao secao-orcamento" id="orcamento" aria-labelledby="orcamento-titulo">
+  <p class="carimbo"><b>07</b> Orçamento</p>
+  <div class="grade">
+    <div class="texto">
+      <h2 class="titulo-secao titulo-forte" id="orcamento-titulo">Solicite um orçamento.</h2>
+      <p class="intro">As informações seguem por WhatsApp, organizadas para a análise técnica.</p>
+      <p class="direto">
+        Prefere conversar diretamente?{' '}
+        <a href={linkWhatsApp(saudacao)} rel="noopener" data-whatsapp-direto>Abrir conversa no WhatsApp</a>
+      </p>
+      {empresa.previa && <p class="pendente nota">Número de teste nesta prévia; o número oficial será confirmado</p>}
+    </div>
+
+    <form class="ficha" novalidate hidden data-orcamento data-numero={empresa.whatsapp} data-saudacao={saudacao}>
+      <div class="ficha-cab" aria-hidden="true">
+        <span>Ficha de solicitação</span>
+        <span>F-01</span>
+      </div>
+
+      <div class="campo">
+        <label for="f-nome">Nome</label>
+        <input id="f-nome" name="nome" type="text" autocomplete="name" required maxlength="80" aria-describedby="f-nome-erro">
+        <p class="erro" id="f-nome-erro" hidden>Informe o nome para contato.</p>
+      </div>
+
+      <fieldset class="campo">
+        <legend>Tipo de cliente</legend>
+        <div class="opcoes">
+          {segmentos.map((s, i) => (
+            <label class="opcao">
+              <input type="radio" name="cliente" value={s} checked={i === 0}>
+              <span>{s}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <fieldset class="campo" id="f-servicos" aria-describedby="f-servicos-erro">
+        <legend>Serviços <span class="opcional">marque um ou mais</span></legend>
+        <div class="grupos">
+          {areas.map((a) => (
+            <fieldset class="grupo">
+              <legend class="grupo-nome">{a.nome}</legend>
+              <div class="opcoes">
+                {a.especialidades.map((e) => (
+                  <label class="opcao">
+                    <input type="checkbox" name="servicos" value={e} data-area={a.nome}>
+                    <span>{e}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          ))}
+        </div>
+        <p class="erro" id="f-servicos-erro" hidden>Marque pelo menos um serviço.</p>
+      </fieldset>
+
+      <div class="campo">
+        <label for="f-situacao">Situação</label>
+        <select id="f-situacao" name="situacao">
+          {situacoes.map((s) => <option>{s}</option>)}
+        </select>
+      </div>
+
+      <div class="duas">
+        <div class="campo">
+          <label for="f-data">Visita técnica <span class="opcional">data sugerida, opcional</span></label>
+          <input id="f-data" name="data" type="date">
+        </div>
+        <div class="campo">
+          <label for="f-periodo">Período</label>
+          <select id="f-periodo" name="periodo">
+            {periodos.map((s) => <option>{s}</option>)}
+          </select>
+        </div>
+      </div>
+
+      <div class="campo">
+        <label for="f-cidade">Cidade <span class="opcional">opcional</span></label>
+        <input id="f-cidade" name="cidade" type="text" autocomplete="address-level2" maxlength="60">
+      </div>
+
+      <div class="campo">
+        <label for="f-descricao">Descrição do serviço</label>
+        <textarea id="f-descricao" name="descricao" rows="4" required maxlength="600" aria-describedby="f-descricao-ajuda f-descricao-erro"></textarea>
+        <p class="ajuda" id="f-descricao-ajuda">Equipamento, local da instalação e o que foi observado.</p>
+        <p class="erro" id="f-descricao-erro" hidden>Descreva o serviço em poucas linhas.</p>
+      </div>
+
+      <div class="resumo">
+        <p class="resumo-titulo" id="f-resumo-titulo">Mensagem</p>
+        <output class="resumo-texto" for="f-nome f-servicos f-situacao f-data f-periodo f-cidade f-descricao" aria-labelledby="f-resumo-titulo" data-resumo></output>
+      </div>
+
+      <div class="acoes">
+        <button class="btn enviar" type="submit">Enviar pelo WhatsApp</button>
+        <button class="btn btn-linha copiar" type="button" hidden data-copiar>Copiar mensagem</button>
+        <p class="aviso" role="status" data-copia-status></p>
+      </div>
+    </form>
+  </div>
+</section>
+
+<style>
+  .grade {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: var(--e7) clamp(32px, 5vw, 96px);
+    align-items: start;
+  }
+  /* o texto acompanha a ficha durante a rolagem */
+  .texto { position: sticky; top: calc(var(--cab) + var(--e6)); }
+  .direto { margin-top: var(--e5); }
+  .direto a { font-weight: 700; color: var(--cobre); text-underline-offset: 3px; }
+  .nota { margin-top: var(--e5); }
+  /* Sem JavaScript, a ficha não teria como enviar: fica oculta. */
+  .ficha[hidden] { display: none; }
+
+  .ficha {
+    display: grid;
+    gap: var(--e5);
+    padding: clamp(20px, 3vw, 40px);
+    background: #F8F7F3;
+    border: 1px solid var(--grafite);
+  }
+  .ficha-cab {
+    display: flex;
+    justify-content: space-between;
+    margin: calc(-1 * clamp(20px, 3vw, 40px)) calc(-1 * clamp(20px, 3vw, 40px)) 0;
+    padding: 10px clamp(20px, 3vw, 40px);
+    background: var(--grafite);
+    color: var(--papel);
+    font: 500 12px var(--mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .campo { display: grid; gap: var(--e2); border: 0; padding: 0; margin: 0; }
+  label, legend {
+    padding: 0;
+    font: 500 13px/1.4 var(--mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .opcional { color: var(--medio); text-transform: none; letter-spacing: 0; }
+  input[type="text"], input[type="date"], select, textarea {
+    width: 100%;
+    min-height: 48px;
+    padding: 10px 12px;
+    background: #fff;
+    border: 1px solid #8A8F93;
+    border-radius: 0;
+    font-size: 17px;
+    line-height: 1.4;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  select {
+    appearance: none;
+    padding-right: 40px;
+    background:
+      linear-gradient(45deg, transparent 50%, var(--grafite) 50%) calc(100% - 20px) 50% / 6px 6px no-repeat,
+      linear-gradient(-45deg, transparent 50%, var(--grafite) 50%) calc(100% - 14px) 50% / 6px 6px no-repeat,
+      #fff;
+  }
+  textarea { resize: vertical; min-height: 120px; }
+  input[type="text"]:focus, input[type="date"]:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--grafite);
+    box-shadow: 0 0 0 2px var(--cobre);
+  }
+  [aria-invalid="true"] { border-color: #B3261E !important; }
+  fieldset[aria-invalid="true"] .opcao span { border-color: #B3261E; }
+
+  .grupos { display: grid; gap: var(--e4); margin-top: var(--e2); }
+  .grupo { display: grid; gap: var(--e2); border: 0; margin: 0; padding: 0; }
+  .grupo-nome { color: var(--medio); font-size: 12px; padding-bottom: 6px; }
+  .opcao input[type="checkbox"]:checked + span::before {
+    content: "";
+    width: 10px;
+    height: 6px;
+    margin-right: 10px;
+    border: solid currentColor;
+    border-width: 0 0 2px 2px;
+    transform: translateY(-2px) rotate(-45deg);
+  }
+  .erro { color: #B3261E; font-size: 15px; }
+  .erro[hidden] { display: none; }
+  .ajuda { color: var(--medio); font-size: 15px; }
+
+  .opcoes { display: flex; flex-wrap: wrap; gap: var(--e2); }
+  .opcao { position: relative; text-transform: none; letter-spacing: 0; font: inherit; }
+  .opcao input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .opcao span {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 var(--e4);
+    border: 1px solid #8A8F93;
+    background: #fff;
+    padding-block: 8px;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.3;
+    transition: background-color 0.2s, color 0.2s;
+  }
+  .opcao input:checked + span { background: var(--grafite); border-color: var(--grafite); color: var(--papel); }
+  .opcao input:focus-visible + span { outline: 2px solid var(--cobre); outline-offset: 2px; }
+
+  .duas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e5); }
+
+  .resumo { border-top: 1px dashed var(--linha); padding-top: var(--e4); }
+  .resumo-titulo {
+    margin-bottom: var(--e2);
+    font: 500 12px var(--mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--medio);
+  }
+  .resumo-texto {
+    display: block;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font: 400 14px/1.6 var(--mono);
+  }
+  .acoes { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e3); }
+  .copiar[hidden] { display: none; }
+  .aviso { flex-basis: 100%; min-height: 1.5em; color: var(--medio); font-size: 15px; }
+
+  @media (max-width: 1100px) {
+    .grade { grid-template-columns: minmax(0, 1fr); }
+    .texto { position: static; }
+  }
+  @media (max-width: 560px) {
+    .duas { grid-template-columns: minmax(0, 1fr); }
+    .acoes .btn { flex: 1 1 100%; }
+  }
+</style>

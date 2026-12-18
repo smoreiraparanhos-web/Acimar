@@ -1,0 +1,100 @@
+---
+/**
+ * Rodapé no formato do selo de uma prancha técnica. Campos sem dado
+ * confirmado aparecem como "A confirmar" (ver src/data/empresa.js).
+ */
+import Marca from './Marca.astro';
+import { empresa, areas } from '../data/empresa.js';
+
+const ano = new Date().getFullYear();
+const campos = [
+  { rotulo: 'CNPJ', valor: empresa.cnpj },
+  { rotulo: 'Atendimento', valor: empresa.atendimento },
+  { rotulo: 'Atividade desde', valor: empresa.inicio },
+];
+---
+<footer class="rodape">
+  <div class="selo">
+    <div class="selo-marca">
+      <Marca tamanho={32} />
+      <p>Refrigeração, elétrica, hidráulica e obras.</p>
+    </div>
+
+    <dl class="selo-dados">
+      {campos.map(({ rotulo, valor }) => (
+        <div>
+          <dt>{rotulo}</dt>
+          <dd>{valor ?? <span class="pendente">A confirmar</span>}</dd>
+        </div>
+      ))}
+    </dl>
+
+    <nav class="selo-nav" aria-label="Áreas">
+      <p class="selo-titulo">Áreas</p>
+      <ul>
+        {areas.map((a) => <li><a href={`#area-${a.id}`}>{a.nome}</a></li>)}
+      </ul>
+    </nav>
+
+    <div class="selo-contato">
+      <p class="selo-titulo">Contato</p>
+      <a class="btn" href="#orcamento">Pedir orçamento</a>
+    </div>
+  </div>
+  <p class="direitos">© {ano} {empresa.nome}</p>
+</footer>
+
+<style>
+  .rodape {
+    padding: var(--e8) var(--lado) max(var(--e6), env(safe-area-inset-bottom));
+    background: var(--grafite);
+    color: var(--papel);
+    --linha: var(--linha-escura);
+    --medio: var(--texto-escuro);
+  }
+  .rodape :focus-visible { outline-color: var(--cobre-claro); }
+  .selo {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 4fr) minmax(0, 2fr) minmax(0, 2fr);
+    border: 1.5px solid #5B6268;
+  }
+  .selo > * { padding: var(--e5); border-left: 1px solid var(--linha); }
+  .selo > :first-child { border-left: 0; }
+  .selo-marca { display: grid; align-content: space-between; gap: var(--e6); }
+  .selo-marca :global(.simbolo) { color: var(--cobre-claro); }
+  .selo-marca p { color: var(--texto-escuro); max-width: 26ch; }
+  .selo-dados { display: grid; align-content: start; }
+  .selo-dados div {
+    display: grid;
+    grid-template-columns: minmax(0, 10ch) minmax(0, 1fr);
+    gap: var(--e3);
+    padding: 10px 0;
+    border-bottom: 1px solid var(--linha);
+  }
+  .selo-dados div:first-child { padding-top: 0; }
+  .selo-dados div:last-child { border-bottom: 0; }
+  dt, .selo-titulo {
+    font: 500 12px/1.6 var(--mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--texto-escuro);
+  }
+  .selo-titulo { margin-bottom: var(--e3); }
+  .selo-nav a { display: inline-flex; align-items: center; min-height: 36px; text-decoration: none; }
+  .selo-nav a:hover { color: var(--cobre-claro); }
+  .selo-contato .btn { width: 100%; }
+  .direitos { margin-top: var(--e5); color: var(--texto-escuro); font: 400 13px var(--mono); }
+
+  @media (max-width: 1100px) {
+    .selo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .selo > :nth-child(3) { border-left: 0; }
+    .selo > :nth-child(n + 3) { border-top: 1px solid var(--linha); }
+  }
+  @media (max-width: 600px) {
+    .selo { grid-template-columns: minmax(0, 1fr); }
+    .selo > * { border-left: 0; padding: var(--e4); }
+    .selo > :nth-child(n + 2) { border-top: 1px solid var(--linha); }
+    .selo-nav ul { display: flex; flex-wrap: wrap; gap: 0 var(--e5); }
+    .selo-nav a { min-height: 44px; }
+  }
+</style>

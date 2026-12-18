@@ -1,0 +1,68 @@
+---
+/**
+ * Estrutura comum a todas as páginas: cabeçalho do documento, faixa de prévia,
+ * cabeçalho do site, conteúdo e rodapé.
+ */
+import '../styles/global.css';
+import archivo from '../fontes/archivo.woff2?url';
+import { empresa } from '../data/empresa.js';
+import FaixaPrevia from '../components/FaixaPrevia.astro';
+import Cabecalho from '../components/Cabecalho.astro';
+import Rodape from '../components/Rodape.astro';
+
+interface Props {
+  titulo: string;
+  descricao: string;
+}
+const { titulo, descricao } = Astro.props;
+const canonica = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : null;
+---
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{titulo}</title>
+  <meta name="description" content={descricao}>
+  {empresa.previa && <meta name="robots" content="noindex, nofollow">}
+  {canonica && <link rel="canonical" href={canonica}>}
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:title" content={titulo}>
+  <meta property="og:description" content={descricao}>
+  <meta name="theme-color" content="#16191C">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href={archivo} as="font" type="font/woff2" crossorigin>
+  <!-- Marca o documento como capaz de executar scripts. Se os módulos não
+       responderem em 3 s, a classe sai e a página volta à versão estática. -->
+  <script is:inline>var h=document.documentElement;h.classList.add('js');setTimeout(function(){if(!h.hasAttribute('data-modulos'))h.classList.remove('js')},3000)</script>
+</head>
+<body>
+  <a class="pular" href="#conteudo">Ir para o conteúdo</a>
+  {empresa.previa && <FaixaPrevia />}
+  <Cabecalho />
+  <main id="conteudo" tabindex="-1">
+    <slot />
+  </main>
+  <Rodape />
+  <script>
+    import '../scripts/principal.js';
+  </script>
+</body>
+</html>
+
+<style>
+  .pular {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    z-index: 100;
+    padding: 12px 16px;
+    background: var(--grafite);
+    color: #fff;
+    font-weight: 700;
+    transform: translateY(-200%);
+  }
+  .pular:focus { transform: none; }
+  main:focus { outline: none; }
+</style>

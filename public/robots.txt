@@ -1,0 +1,6 @@
+# PRÉVIA: nada é indexado. Na publicação definitiva, troque por
+# User-agent: *
+# Allow: /
+# Sitemap: https://DOMINIO/sitemap-index.xml
+User-agent: *
+Disallow: /

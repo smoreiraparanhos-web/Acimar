@@ -1,0 +1,131 @@
+---
+/** Etapas do atendimento, do contato à entrega. A confirmar com a empresa. */
+const etapas = [
+  { nome: 'Visita técnica', texto: 'Levantamento no local: condições da instalação, medições e registro fotográfico.' },
+  { nome: 'Diagnóstico', texto: 'Identificação da causa do problema ou das necessidades da instalação.' },
+  { nome: 'Proposta', texto: 'Orçamento por escrito, com escopo, materiais, prazo e condições de pagamento.' },
+  { nome: 'Execução', texto: 'Serviço realizado conforme o escopo aprovado pelo cliente.' },
+  { nome: 'Teste e entrega', texto: 'Verificação do funcionamento e orientações de uso e de manutenção.' },
+];
+---
+<section class="secao secao-escura" id="processo" aria-labelledby="processo-titulo">
+  <p class="carimbo"><b>06</b> Processo</p>
+  <div class="cab">
+    <h2 class="titulo-secao titulo-forte" id="processo-titulo">Do primeiro contato à entrega.</h2>
+    <p class="pendente">Etapas a confirmar com a empresa</p>
+  </div>
+
+  <ol class="etapas" data-revelar>
+    {etapas.map((e, i) => (
+      <li>
+        <span class="no" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+        <h3>{e.nome}</h3>
+        <p>{e.texto}</p>
+      </li>
+    ))}
+  </ol>
+</section>
+
+<style>
+  .cab {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: var(--e4) var(--e7);
+  }
+  .etapas {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    margin-top: clamp(48px, 6vw, 96px);
+  }
+  /* linha de fluxo: percorre as etapas quando a lista entra na tela */
+  .etapas::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: var(--cobre-claro);
+    transform-origin: left;
+  }
+  .etapas li {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: var(--e3);
+    padding: var(--e6) clamp(16px, 2vw, 32px) 0;
+    border-left: 1px solid var(--linha);
+  }
+  .etapas li:first-child { padding-left: 0; border-left: 0; }
+  /* nó sobre a linha */
+  .etapas li::before {
+    content: "";
+    position: absolute;
+    top: -6px;
+    left: -6px;
+    width: 10px;
+    height: 10px;
+    background: var(--grafite);
+    border: 2px solid var(--cobre-claro);
+    transform: rotate(45deg);
+  }
+  .etapas li:first-child::before { left: 0; }
+  .no {
+    font-size: clamp(56px, 6.4vw, 112px);
+    font-weight: 300;
+    font-stretch: 100%;
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+    color: transparent;
+    -webkit-text-stroke: 1.25px var(--cobre-claro);
+  }
+  h3 { margin-top: var(--e3); font-size: clamp(20px, 1.6vw, 26px); font-stretch: 112%; }
+  .etapas p { color: var(--medio); font-size: 16px; line-height: 1.55; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.js) .etapas::before { transform: scaleX(0); transition: transform 1.8s cubic-bezier(0.65, 0, 0.35, 1); }
+    :global(html.js) .etapas.visivel::before { transform: none; }
+    :global(html.js) .etapas li { opacity: 0; transform: translateY(16px); transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+    :global(html.js) .etapas.visivel li { opacity: 1; transform: none; }
+    :global(html.js) .etapas.visivel li:nth-child(2) { transition-delay: 0.25s; }
+    :global(html.js) .etapas.visivel li:nth-child(3) { transition-delay: 0.5s; }
+    :global(html.js) .etapas.visivel li:nth-child(4) { transition-delay: 0.75s; }
+    :global(html.js) .etapas.visivel li:nth-child(5) { transition-delay: 1s; }
+  }
+
+  @media (max-width: 1100px) {
+    .etapas { grid-template-columns: minmax(0, 1fr); }
+    .etapas::before { display: none; }
+    /* trecho vertical da linha: de um nó ao seguinte, sem passar do último */
+    .etapas li:not(:last-child)::after {
+      content: "";
+      position: absolute;
+      top: 0.6em;
+      bottom: 0;
+      left: 5px;
+      width: 2px;
+      background: var(--cobre-claro);
+    }
+    .etapas li,
+    .etapas li:first-child {
+      grid-template-columns: clamp(64px, 14vw, 120px) minmax(0, 1fr);
+      column-gap: var(--e5);
+      padding: 0 0 var(--e6) var(--e6);
+      border-left: 0;
+    }
+    .etapas li:last-child { padding-bottom: 0; }
+    .etapas li::before,
+    .etapas li:first-child::before { top: calc(0.6em - 6px); left: 0; z-index: 1; }
+    .no { grid-row: span 2; font-size: clamp(48px, 11vw, 88px); }
+    h3 { margin-top: 0.2em; }
+    .etapas p { grid-column: 2; }
+  }
+  @media (max-width: 420px) {
+    .etapas li, .etapas li:first-child { grid-template-columns: minmax(0, 1fr); padding-left: var(--e5); }
+    .no { grid-row: auto; }
+    .etapas p { grid-column: 1; }
+  }
+</style>

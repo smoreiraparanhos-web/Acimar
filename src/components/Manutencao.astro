@@ -1,0 +1,179 @@
+---
+/**
+ * As três estratégias de manutenção sobre a curva P-F. As abas destacam a
+ * zona correspondente da curva (src/scripts/pilares.js). Sem JavaScript,
+ * as três explicações aparecem em sequência e a curva mostra as três zonas.
+ */
+const pilares = [
+  {
+    id: 'preventiva',
+    nome: 'Preventiva',
+    resumo: 'Revisões em datas programadas',
+    texto: 'Revisões em datas programadas, mesmo quando o equipamento funciona bem. Reduzem a probabilidade de falha e prolongam a vida útil de instalações e máquinas.',
+  },
+  {
+    id: 'preditiva',
+    nome: 'Preditiva',
+    resumo: 'Intervenção guiada pela condição',
+    texto: 'Acompanhamento da condição do equipamento para identificar os primeiros sinais de desgaste, como aquecimento, ruído ou consumo anormais, e intervir no intervalo entre o ponto P e a falha, antes que a operação pare.',
+  },
+  {
+    id: 'corretiva',
+    nome: 'Corretiva',
+    resumo: 'Reparo após a falha',
+    texto: 'Intervenção após a falha: identificar a causa, corrigir o defeito e restabelecer o funcionamento. É a mais conhecida e a mais cara quando a parada interrompe a operação.',
+  },
+];
+const inicial = 'preditiva';
+---
+<section class="secao secao-escura" id="manutencao" aria-labelledby="manutencao-titulo" data-pilares>
+  <p class="carimbo"><b>04</b> Manutenção</p>
+  <div class="grade">
+    <div class="cab">
+      <h2 class="titulo-secao titulo-forte" id="manutencao-titulo">Antes que a máquina pare.</h2>
+      <p class="intro">A manutenção combina três estratégias. A escolha depende da importância do equipamento para a operação e do custo de uma parada.</p>
+    </div>
+
+    <figure class="curva" data-curva>
+      <svg viewBox="0 0 640 380" role="img" aria-labelledby="curva-legenda">
+        <g class="grade-fundo" stroke="#2A3035" stroke-width="1">
+          <path d="M60 90H610M60 160H610M60 230H610M160 30V320M260 30V320M360 30V320M460 30V320" />
+        </g>
+        <g data-zona="preventiva" class="zona">
+          <path d="M140 46V320M240 50V320M340 64V320" stroke="#D9773A" stroke-width="1.5" stroke-dasharray="5 5" />
+          <text x="140" y="340" text-anchor="middle" fill="#D9773A">revisão</text>
+          <text x="240" y="340" text-anchor="middle" fill="#D9773A">revisão</text>
+          <text x="340" y="340" text-anchor="middle" fill="#D9773A">revisão</text>
+        </g>
+        <g data-zona="preditiva" class="zona">
+          <path d="M360 72C420 92 470 150 520 290V320H360Z" fill="#2E6E9E" fill-opacity="0.6" />
+          <text x="372" y="262" fill="#F1F0EB">sinais de</text><text x="372" y="282" fill="#F1F0EB" class="l2">desgaste</text>
+        </g>
+        <g data-zona="corretiva" class="zona">
+          <rect x="520" y="40" width="90" height="280" fill="#A84A16" fill-opacity="0.55" />
+          <text x="565" y="62" text-anchor="middle" fill="#F1F0EB">parada</text>
+        </g>
+        <path d="M60 30V320H610" fill="none" stroke="#B9BDBF" stroke-width="1.5" />
+        <text x="44" y="175" text-anchor="middle" fill="#B9BDBF" transform="rotate(-90 44 175)">condição</text>
+        <text x="604" y="366" text-anchor="end" fill="#B9BDBF">tempo</text>
+        <path d="M60 60C200 60 300 62 360 72C420 92 470 150 520 290L530 320" fill="none" stroke="#F1F0EB" stroke-width="2.5" />
+        <circle cx="360" cy="72" r="6" fill="#16191C" stroke="#F1F0EB" stroke-width="2" />
+        <text x="360" y="54" text-anchor="middle" fill="#F1F0EB" class="ponto">P</text>
+        <circle cx="520" cy="290" r="6" fill="#16191C" stroke="#F1F0EB" stroke-width="2" />
+        <text x="500" y="294" text-anchor="end" fill="#F1F0EB" class="ponto">F</text>
+      </svg>
+      <figcaption id="curva-legenda">Curva P-F. P: momento em que o desgaste se torna detectável. F: falha funcional do equipamento.</figcaption>
+    </figure>
+
+    <div class="controles">
+
+      <div class="abas" role="tablist" aria-label="Estratégias de manutenção" hidden data-abas>
+        {pilares.map((p) => (
+          <button
+            type="button"
+            role="tab"
+            id={`aba-${p.id}`}
+            aria-controls={`painel-${p.id}`}
+            aria-selected={p.id === inicial ? 'true' : 'false'}
+            tabindex={p.id === inicial ? 0 : -1}
+            data-zona={p.id}
+          >{p.nome}</button>
+        ))}
+      </div>
+
+      {pilares.map((p) => (
+        <div class="painel" id={`painel-${p.id}`} role="tabpanel" aria-labelledby={`aba-${p.id}`} data-painel={p.id}>
+          <h3><span class="painel-nome">{p.nome}</span> <span class="painel-resumo">{p.resumo}</span></h3>
+          <p>{p.texto}</p>
+        </div>
+      ))}
+
+      <p class="pendente nota">Técnicas e instrumentos de inspeção a confirmar com a empresa</p>
+    </div>
+
+  </div>
+</section>
+
+<style>
+  .grade {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-areas: "cab curva" "controles curva";
+    grid-template-rows: auto 1fr;
+    gap: 0 clamp(32px, 5vw, 96px);
+    align-items: start;
+  }
+  .cab { grid-area: cab; }
+  .controles { grid-area: controles; }
+  .curva { grid-area: curva; align-self: center; }
+  .abas {
+    display: flex;
+    margin-top: var(--e6);
+    border-bottom: 1px solid var(--linha);
+  }
+  .abas[hidden] { display: none; }
+  .abas button {
+    flex: 1;
+    min-height: 48px;
+    padding: 0 var(--e3);
+    background: none;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -1px;
+    color: var(--texto-escuro);
+    font-weight: 700;
+    font-size: 16px;
+    font-stretch: 108%;
+    cursor: pointer;
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .abas button:hover { color: var(--papel); }
+  .abas button[aria-selected="true"] { color: var(--papel); border-bottom-color: var(--cobre-claro); }
+  .abas button:focus-visible { outline-offset: -4px; }
+
+  .painel { padding-top: var(--e5); }
+  .painel h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; font-size: 22px; font-stretch: 112%; margin-bottom: var(--e2); }
+  .painel-resumo { font: 500 12px var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--cobre-claro); }
+  .painel p { max-width: 56ch; color: #DCDDDA; }
+  .painel[hidden] { display: none; }
+  /* Com abas, o nome já está na aba: o título do painel mostra só o resumo. */
+  :global(html.js) .com-abas .painel-nome { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  :global(html.js) .com-abas .painel { min-height: 200px; }
+
+  .nota { margin-top: var(--e6); }
+
+  .curva { padding: var(--e4); border: 1px solid var(--linha); }
+  .curva svg { width: 100%; height: auto; }
+  .curva text { font-size: 13px; }
+  .curva .ponto { font-size: 15px; font-weight: 500; }
+  .zona { transition: opacity 0.35s; }
+  .curva[data-ativa] .zona { opacity: 0.14; }
+  .curva[data-ativa="preventiva"] [data-zona="preventiva"],
+  .curva[data-ativa="preditiva"] [data-zona="preditiva"],
+  .curva[data-ativa="corretiva"] [data-zona="corretiva"] { opacity: 1; }
+  figcaption {
+    margin-top: var(--e3);
+    padding-top: var(--e3);
+    border-top: 1px solid var(--linha);
+    color: var(--texto-escuro);
+    font: 400 13px/1.5 var(--mono);
+  }
+
+  @media (max-width: 1100px) {
+    .grade { grid-template-columns: minmax(0, 1fr); grid-template-areas: "cab" "curva" "controles"; grid-template-rows: auto; }
+    .curva { margin-top: var(--e6); }
+  }
+  @media (max-width: 480px) {
+    .curva { padding: var(--e2); }
+    /* Na tela estreita, os rótulos das zonas sairiam ilegíveis: ficam só os
+       eixos e os pontos, e as abas nomeiam cada zona. */
+    .curva text { font-size: 28px; }
+    .curva .ponto { font-size: 32px; }
+    .zona text { display: none; }
+    .abas button { font-size: 15px; padding: 0 var(--e1); }
+    :global(html.js) .com-abas .painel { min-height: 240px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .zona, .abas button { transition: none; }
+  }
+</style>

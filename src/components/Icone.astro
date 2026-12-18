@@ -1,0 +1,37 @@
+---
+/** Ícones de linha das quatro áreas, desenhados na mesma grade de 40 × 40. */
+interface Props { nome: 'frio' | 'disjuntor' | 'registro' | 'perfil' }
+const { nome } = Astro.props;
+---
+<svg class="icone" width="40" height="40" viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" stroke-linejoin="miter">
+  {nome === 'frio' && (
+    <g>
+      <path d="M20 4v32M6.1 12l27.8 16M6.1 28l27.8-16" />
+      <path d="M15 6l5 5 5-5M15 34l5-5 5 5M5 17.5l6.8-1.8L10 9M35 22.5l-6.8 1.8L30 31M5 22.5l6.8 1.8L10 31M35 17.5l-6.8-1.8L30 9" />
+    </g>
+  )}
+  {nome === 'disjuntor' && (
+    <g>
+      <rect x="10" y="4" width="20" height="32" />
+      <path d="M20 4v-2M20 38v-2M14 10h12M14 30h12" />
+      <rect x="16" y="15" width="8" height="10" />
+      <path d="M20 15v-4" />
+    </g>
+  )}
+  {nome === 'registro' && (
+    <g>
+      <path d="M2 24h8M30 24h8M2 19v10M38 19v10" />
+      <path d="M10 16l20 16V16L10 32Z" />
+      <path d="M20 24V10M13 10h14" />
+    </g>
+  )}
+  {nome === 'perfil' && (
+    <g>
+      <path d="M6 5h28v6H23v18h11v6H6v-6h11V11H6Z" />
+    </g>
+  )}
+</svg>
+
+<style>
+  .icone { color: var(--cobre); flex: none; }
+</style>

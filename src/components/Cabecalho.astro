@@ -1,0 +1,132 @@
+---
+/**
+ * Cabeçalho fixo. No computador, os links ficam visíveis; em telas
+ * estreitas, abrem em um painel de tela cheia (src/scripts/menu.js).
+ * Sem JavaScript, os links aparecem em uma linha abaixo da marca.
+ */
+import Marca from './Marca.astro';
+
+const links = [
+  { href: '#especialidades', texto: 'Especialidades' },
+  { href: '#manutencao', texto: 'Manutenção' },
+  { href: '#trabalhos', texto: 'Trabalhos' },
+  { href: '#processo', texto: 'Processo' },
+];
+---
+<header class="cabecalho" data-cabecalho>
+  <a class="inicio" href="#conteudo" aria-label="Acimar Marins, início da página">
+    <Marca />
+  </a>
+
+  <nav class="nav" id="menu-principal" aria-label="Principal" data-menu-painel>
+    <ul class="links">
+      {links.map(({ href, texto }) => <li><a href={href}>{texto}</a></li>)}
+    </ul>
+    <a class="btn btn-painel" href="#orcamento">Pedir orçamento</a>
+  </nav>
+
+  <a class="btn btn-cab" href="#orcamento">Pedir orçamento</a>
+
+  <button class="abrir" type="button" aria-expanded="false" aria-controls="menu-principal" data-menu-botao>
+    <span class="abrir-texto">Menu</span>
+    <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
+      <path class="l1" d="M2 6h18" /><path class="l2" d="M2 11h18" /><path class="l3" d="M2 16h18" />
+    </svg>
+  </button>
+</header>
+
+<style>
+  .cabecalho {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    gap: var(--e5);
+    min-height: var(--cab);
+    padding: 0 var(--lado);
+    /* Fundo sólido: backdrop-filter criaria um bloco de contenção e
+       prenderia o painel fixo do menu dentro do cabeçalho. */
+    --linha: var(--linha-escura);
+    background: var(--grafite);
+    color: var(--papel);
+    border-bottom: 1px solid var(--linha);
+  }
+  .cabecalho :focus-visible { outline-color: var(--cobre-claro); }
+  .inicio { text-decoration: none; margin-right: auto; display: flex; align-items: center; min-height: 44px; }
+
+  .links { display: flex; gap: clamp(16px, 2.4vw, 36px); }
+  .links a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+    background: linear-gradient(var(--cobre-claro), var(--cobre-claro)) 0 calc(100% - 8px) / 0 2px no-repeat;
+    transition: background-size 0.25s;
+  }
+  .links a:hover { background-size: 100% 2px; }
+  .btn-cab { min-height: 40px; padding: 0 16px; font-size: 14px; }
+  .btn-painel { display: none; }
+  .abrir { display: none; }
+
+  @media (max-width: 900px) {
+    .btn-cab { display: none; }
+
+    /* Sem JavaScript: links em uma linha rolável abaixo da marca. */
+    :global(html:not(.js)) .cabecalho { flex-wrap: wrap; padding-block: 8px; }
+    :global(html:not(.js)) .nav { width: 100%; overflow-x: auto; }
+    :global(html:not(.js)) .links { gap: 20px; white-space: nowrap; }
+
+    /* Com JavaScript: painel de tela cheia. */
+    :global(html.js) .abrir {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0 4px 0 12px;
+      margin-right: -4px;
+      background: none;
+      border: 0;
+      cursor: pointer;
+      font: 500 13px var(--mono);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    :global(html.js) .nav {
+      position: fixed;
+      inset: var(--cab-real, var(--cab)) 0 0 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--e6);
+      padding: var(--e6) var(--lado) max(var(--e6), env(safe-area-inset-bottom));
+      background: var(--grafite);
+      overflow-y: auto;
+      visibility: hidden;
+      opacity: 0;
+      transition: opacity 0.2s, visibility 0s 0.2s;
+    }
+    :global(html.js) .cabecalho.aberto .nav { visibility: visible; opacity: 1; transition: opacity 0.2s; }
+    :global(html.js) .links { flex-direction: column; gap: 0; border-top: 1px solid var(--linha); }
+    :global(html.js) .links a {
+      min-height: 64px;
+      border-bottom: 1px solid var(--linha);
+      font-size: clamp(24px, 7vw, 34px);
+      font-weight: 800;
+      font-stretch: 115%;
+      background: none;
+    }
+    :global(html.js) .btn-painel { display: flex; width: 100%; }
+
+    .abrir path { stroke: currentColor; stroke-width: 2; transition: transform 0.2s, opacity 0.2s; transform-origin: 11px 11px; }
+    .aberto .abrir .l1 { transform: translateY(5px) rotate(45deg); }
+    .aberto .abrir .l2 { opacity: 0; }
+    .aberto .abrir .l3 { transform: translateY(-5px) rotate(-45deg); }
+  }
+  @media (max-width: 900px) and (prefers-reduced-motion: reduce) {
+    :global(html.js) .nav, .abrir path { transition: none; }
+  }
+</style>

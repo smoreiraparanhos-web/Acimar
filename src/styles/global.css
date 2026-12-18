@@ -1,0 +1,254 @@
+/*
+ * Base do site: fontes, variáveis de projeto, reset e componentes
+ * compartilhados (botão, carimbo de seção, marcador de pendência).
+ * Os estilos de cada seção ficam no próprio componente.
+ */
+
+/* ---------- Fontes (arquivos próprios, sem serviço externo) ---------- */
+@font-face {
+  font-family: "Archivo";
+  src: url("../fontes/archivo.woff2") format("woff2");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("../fontes/plex-mono-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("../fontes/plex-mono-500.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+
+/* ---------- Variáveis ---------- */
+:root {
+  /* cores */
+  --papel: #F1F0EB;
+  --papel-2: #E6E4DD;
+  --grafite: #16191C;
+  --grafite-2: #22272B;
+  --medio: #5E6469;
+  --linha: #CFCDC4;
+  --linha-escura: #3A4146;
+  --cobre: #A84A16;
+  --cobre-claro: #D9773A;
+  --azul: #1F4E79;
+  --frio: #2E6E9E;
+  --texto-escuro: #B9BDBF;
+
+  /* tipografia */
+  --sans: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  /* espaçamento: múltiplos de 4 px */
+  --e1: 4px;  --e2: 8px;  --e3: 12px; --e4: 16px; --e5: 24px;
+  --e6: 32px; --e7: 48px; --e8: 64px; --e9: 96px;
+  --secao: clamp(64px, 9vw, 144px);
+
+  /* margem lateral: acompanha a tela e limita o conteúdo a 1680 px */
+  --lado: max(16px, 5vw, calc((100% - 1680px) / 2), env(safe-area-inset-left, 0px));
+  --cab: 64px;
+}
+
+/* ---------- Reset ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+* { min-width: 0; }
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--cab) + 16px);
+  -webkit-tap-highlight-color: transparent;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+body {
+  margin: 0;
+  background: var(--papel);
+  color: var(--grafite);
+  font: 400 clamp(16px, 0.25vw + 15px, 18px)/1.6 var(--sans);
+  font-kerning: normal;
+  overflow-x: clip;
+  text-rendering: optimizeLegibility;
+}
+h1, h2, h3, h4 {
+  margin: 0;
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+p, ul, ol, figure, dl, dd { margin: 0; }
+p { text-wrap: pretty; }
+ul, ol { padding: 0; list-style: none; }
+img, svg { display: block; max-width: 100%; }
+a { color: inherit; }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--cobre); outline-offset: 3px; }
+::selection { background: var(--cobre); color: #fff; }
+
+.so-leitor {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0; border: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+
+/* ---------- Estrutura das seções ---------- */
+.secao {
+  padding: var(--secao) var(--lado);
+  border-top: 1px solid var(--linha);
+}
+.secao-escura {
+  background: var(--grafite);
+  color: var(--papel);
+  border-top-color: var(--grafite);
+  --linha: var(--linha-escura);
+  --medio: var(--texto-escuro);
+}
+.secao-escura :focus-visible { outline-color: var(--cobre-claro); }
+
+/* Carimbo: número e nome da seção, como no selo de uma prancha. */
+.carimbo {
+  display: flex;
+  align-items: baseline;
+  gap: var(--e3);
+  margin-bottom: var(--e6);
+  padding-top: var(--e3);
+  border-top: 2px solid currentColor;
+  font: 500 13px/1.3 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.carimbo b { font-weight: 500; color: var(--cobre); }
+.secao-escura .carimbo b { color: var(--cobre-claro); }
+
+.titulo-secao {
+  font-size: clamp(32px, 4.6vw, 68px);
+  font-stretch: 118%;
+  max-width: 18ch;
+}
+.intro {
+  margin-top: var(--e5);
+  max-width: 58ch;
+  font-size: clamp(17px, 0.5vw + 15px, 20px);
+  color: var(--medio);
+}
+
+/* ---------- Botões ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--e2);
+  min-height: 48px;
+  padding: 0 var(--e5);
+  border: 0;
+  /* chapa de cobre: leve degradê vertical e filete de luz na borda superior */
+  background: linear-gradient(180deg, #B4561B, #8E3D11);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22), inset 0 -2px 0 rgb(0 0 0 / 0.18);
+  color: #fff;
+  font-weight: 700;
+  font-size: 16px;
+  font-stretch: 108%;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  /* canto chanfrado, como a quina de uma chapa cortada */
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%);
+  transition: background-color 0.2s;
+}
+.btn:hover { background: linear-gradient(180deg, #9E4A16, #7A340E); }
+.btn:focus-visible { outline-offset: 4px; clip-path: none; }
+.btn-linha {
+  background: none;
+  color: inherit;
+  box-shadow: inset 0 0 0 1.5px currentColor;
+  clip-path: none;
+}
+.btn-linha:hover { background: rgb(22 25 28 / 0.06); }
+.secao-escura .btn-linha:hover { background: rgb(241 240 235 / 0.08); }
+.botoes { display: flex; flex-wrap: wrap; gap: var(--e3); }
+
+/* ---------- Título de impacto: caixa alta, largo, com sombra de cobre ---------- */
+.titulo-forte {
+  font-weight: 900;
+  font-stretch: 125%;
+  line-height: 0.94;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  text-shadow: 0.055em 0.055em 0 var(--cobre);
+}
+/* Títulos de seção em caixa alta: o limite em vw garante que a palavra mais
+   longa ("especialidades", 11,4 em) caiba na largura útil da tela. */
+.titulo-secao.titulo-forte { font-size: min(clamp(32px, 4.6vw, 68px), 7.6vw); max-width: 20ch; }
+
+/* Etiqueta: rótulo curto em fita de cobre ou em contorno */
+.etiquetas { display: flex; flex-wrap: wrap; gap: var(--e2); }
+.etiqueta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 0 10px;
+  background: var(--cobre);
+  color: #fff;
+  font: 500 12px/1 var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.etiqueta-linha { background: none; color: inherit; box-shadow: inset 0 0 0 1px currentColor; }
+
+/* Faixa zebrada de sinalização de obra, usada como divisória entre blocos */
+.zebra {
+  height: 14px;
+  background: repeating-linear-gradient(-45deg, var(--cobre-claro) 0 12px, var(--grafite) 12px 24px);
+}
+
+/* ---------- Pendência: dado ainda não confirmado pela empresa ---------- */
+.pendente {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e2);
+  font: 500 12px/1.4 var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--medio);
+}
+.pendente::before {
+  content: "";
+  flex: none;
+  width: 8px; height: 8px;
+  border: 1.5px solid var(--cobre);
+  transform: rotate(45deg);
+}
+.secao-escura .pendente::before { border-color: var(--cobre-claro); }
+
+/* Texto dos desenhos técnicos */
+svg text {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+
+/* ---------- Entrada dos desenhos e blocos ---------- */
+/* Os traços se desenham quando o bloco entra na tela. Sem JavaScript
+   ou com movimento reduzido, os desenhos aparecem completos. */
+@media (prefers-reduced-motion: no-preference) {
+  html.js [data-revelar] .traco {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 1.6s cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  html.js [data-revelar].visivel .traco { stroke-dashoffset: 0; }
+  html.js [data-revelar] .surge {
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  html.js [data-revelar].visivel .surge { opacity: 1; transform: none; }
+}

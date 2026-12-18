@@ -1,0 +1,130 @@
+---
+/**
+ * Registros de trabalhos executados. Até a empresa enviar as fotografias,
+ * cada quadro mostra a hachura de reserva com o desenho da área.
+ * Para publicar um trabalho real: troque o quadro pela foto e acrescente
+ * local e ano à legenda.
+ */
+import { areas } from '../data/empresa.js';
+import Area from './desenhos/Area.astro';
+
+const registros = [
+  { tipo: 'Câmara frigorífica', area: 'refrigeracao', desenho: 'camara' },
+  { tipo: 'Unidade condensadora', area: 'refrigeracao', desenho: 'frio' },
+  { tipo: 'Quadro de distribuição', area: 'eletrica', desenho: 'disjuntor' },
+  { tipo: 'Instalação hidráulica', area: 'hidraulica', desenho: 'registro' },
+  { tipo: 'Reforma', area: 'obras', desenho: 'alvenaria' },
+  { tipo: 'Estrutura metálica', area: 'obras', desenho: 'perfil' },
+].map((r) => ({ ...r, dados: areas.find((a) => a.id === r.area)! }));
+---
+<section class="secao" id="trabalhos" aria-labelledby="trabalhos-titulo">
+  <p class="carimbo"><b>05</b> Trabalhos</p>
+  <div class="cab">
+    <div>
+      <h2 class="titulo-secao titulo-forte" id="trabalhos-titulo">Trabalhos executados.</h2>
+      <p class="intro">Cada registro apresenta o serviço, o local e a solução aplicada.</p>
+    </div>
+    <p class="pendente">Fotografias e descrições a fornecer pela empresa</p>
+  </div>
+
+  <ol class="registros">
+    {registros.map((r, i) => (
+      <li class={`registro r${i + 1}`} data-revelar>
+        <figure>
+          <div class="quadro" aria-hidden="true">
+            <span class="quadro-num">R-{String(i + 1).padStart(2, '0')}</span>
+            <div class="quadro-desenho"><Area nome={r.desenho as any} /></div>
+          </div>
+          <figcaption>
+            <span class="area">{r.dados.nome}</span>
+            <span class="tipo">{r.tipo}</span>
+          </figcaption>
+        </figure>
+      </li>
+    ))}
+  </ol>
+</section>
+
+<style>
+  .cab {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: var(--e4) var(--e7);
+  }
+  .registros {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--e6) var(--e5);
+    margin-top: clamp(48px, 6vw, 96px);
+  }
+  .registro { grid-column: span 4; }
+  .r1 { grid-column: 1 / span 7; grid-row: span 2; }
+  .r2, .r3 { grid-column: 8 / span 5; }
+  figure { display: flex; flex-direction: column; height: 100%; }
+  .quadro {
+    position: relative;
+    flex: 1;
+    display: grid;
+    place-items: center;
+    min-height: 0;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background:
+      repeating-linear-gradient(-45deg, #D9D6CD 0 1px, transparent 1px 11px),
+      var(--papel-2);
+    border: 1px solid var(--linha);
+  }
+  .r1 .quadro { aspect-ratio: auto; }
+  .quadro-num {
+    position: absolute;
+    top: 0;
+    left: 0;
+    padding: 6px 10px;
+    background: var(--grafite);
+    color: var(--papel);
+    font: 500 12px var(--mono);
+    letter-spacing: 0.08em;
+  }
+  .quadro-desenho {
+    width: 46%;
+    padding: var(--e3);
+    background: var(--papel-2);
+    color: #7F858A;
+    transition: color 0.4s;
+  }
+  .r1 .quadro-desenho { width: 56%; }
+  .registro:hover .quadro-desenho { color: var(--grafite); }
+  figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--e1) var(--e4);
+    padding-top: var(--e3);
+    border-bottom: 1px solid var(--linha);
+    padding-bottom: var(--e3);
+  }
+  .area { order: 2; font: 500 12px var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--cobre); }
+  .tipo { font-size: 20px; font-weight: 700; font-stretch: 108%; line-height: 1.25; }
+  .r1 .tipo { font-size: clamp(22px, 2vw, 30px); }
+
+  @media (max-width: 1000px) {
+    .registros { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .registro, .r2, .r3 { grid-column: auto; }
+    .r1 { grid-column: 1 / -1; grid-row: auto; }
+    .r1 .quadro { aspect-ratio: 16 / 9; }
+  }
+  @media (max-width: 560px) {
+    .registros { gap: var(--e5) var(--e3); margin-top: var(--e6); }
+    .quadro { aspect-ratio: 1; }
+    .quadro-num { padding: 4px 8px; font-size: 11px; }
+    .quadro-desenho { width: 70%; padding: var(--e2); }
+    .r1 .quadro-desenho { width: 50%; }
+    figcaption { flex-direction: column; gap: 2px; }
+    .area { order: 0; font-size: 11px; }
+    .tipo { font-size: 16px; }
+    .r1 .tipo { font-size: 20px; }
+  }
+</style>
