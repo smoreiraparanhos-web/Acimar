@@ -1,0 +1,45 @@
+---
+/**
+ * Empresas atendidas, em placas de identificação. Os nomes vêm de
+ * src/data/empresa.js (empresasAtendidas) e só são exibidos com autorização.
+ * Enquanto a lista estiver vazia, a seção não é gerada.
+ */
+import { empresasAtendidas } from '../data/empresa.js';
+---
+{empresasAtendidas.length > 0 && (
+  <section class="secao secao-escura atendidas" id="empresas" aria-labelledby="empresas-titulo">
+    <h2 class="titulo-secao titulo-forte" id="empresas-titulo">Empresas atendidas.</h2>
+    <ul class="placas">
+      {empresasAtendidas.map((e) => (
+        <li class="placa">
+          <span class="placa-nome">{e.nome}</span>
+          {e.servico && <span class="placa-servico">{e.servico}</span>}
+        </li>
+      ))}
+    </ul>
+  </section>
+)}
+
+<style>
+  .placas {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+    margin-top: clamp(32px, 4vw, 64px);
+    border-top: 1px solid var(--papel);
+    border-left: 1px solid var(--linha);
+  }
+  .placa {
+    display: grid;
+    gap: var(--e2);
+    align-content: space-between;
+    min-height: 132px;
+    padding: var(--e5);
+    border-right: 1px solid var(--linha);
+    border-bottom: 1px solid var(--linha);
+    transition: background-color 0.25s, color 0.25s;
+  }
+  .placa:hover { background: var(--papel); color: var(--grafite); }
+  .placa-nome { font-size: clamp(22px, 2.2vw, 32px); font-weight: 900; font-stretch: 118%; text-transform: uppercase; line-height: 1.05; overflow-wrap: anywhere; }
+  .placa-servico { font: 500 12px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--medio); }
+  .placa:hover .placa-servico { color: var(--grafite); }
+</style>

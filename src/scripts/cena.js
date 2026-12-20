@@ -26,6 +26,23 @@ const ESTADOS = [
   { ativa: 'obras', pos: v(-11, 4.5, 12.5), alvo: v(0, 0, 0), abertura: 1 },
 ];
 
+// Pontos da maquete que recebem rótulo na página (coordenadas locais de cada camada).
+// A página projeta cada um na tela a cada quadro (ver projetar) e posiciona o texto.
+const ANCORAS = [
+  { camada: 'refrigeracao', estado: 1, nome: 'Condensadora', p: v(4.4, 1.5, 0.2) },
+  { camada: 'refrigeracao', estado: 1, nome: 'Evaporadora', p: v(-1.2, 2.55, -1.2) },
+  { camada: 'refrigeracao', estado: 1, nome: 'Linha frigorífica', p: v(2.0, 1.9, -0.3) },
+  { camada: 'eletrica', estado: 2, nome: 'Quadro de distribuição', p: v(-2.8, 1.5, -1.85) },
+  { camada: 'eletrica', estado: 2, nome: 'Cabeamento', p: v(1.2, 2.85, -1.85) },
+  { camada: 'eletrica', estado: 2, nome: 'Luminária', p: v(0, 2.9, 0.5) },
+  { camada: 'hidraulica', estado: 3, nome: 'Reservatório', p: v(-4.2, 1.2, 0.3) },
+  { camada: 'hidraulica', estado: 3, nome: 'Registro', p: v(-3.6, 0.85, 1.6) },
+  { camada: 'hidraulica', estado: 3, nome: 'Tubulação', p: v(0.8, 0.35, 1.6) },
+  { camada: 'obras', estado: 4, nome: 'Estrutura metálica', p: v(3, 3, 2) },
+  { camada: 'obras', estado: 4, nome: 'Cobertura', p: v(0, 3.9, 0) },
+  { camada: 'obras', estado: 4, nome: 'Base', p: v(-3, -0.1, 2) },
+].map((a) => ({ ...a, x: 0, y: 0, visivel: false }));
+
 function criarCamada(nome) {
   return { nome, grupo: new THREE.Group(), mats: [], pulsos: [], rotores: [], e: 0.4, alvo: 0.4 };
 }
@@ -235,6 +252,10 @@ export function criarCena(canvas, { estatico = false } = {}) {
   const ponteiro = { x: 0, y: 0, sx: 0, sy: 0 };
   let guinada = -0.45;
   let fator = 1;
+  let destaque = null; // camada realçada pelo ponteiro na visão geral
+  let largura = 1;
+  let altura = 1;
+  const tmp = new THREE.Vector3();
 
   function definirEstado(i) {
     estado = i;
@@ -272,7 +293,8 @@ export function criarCena(canvas, { estatico = false } = {}) {
     camera.lookAt(alvoAtual);
 
     for (const [nome, c] of Object.entries(camadas)) {
-      c.e += (c.alvo - c.e) * (estatico ? 1 : 1 - Math.pow(0.002, dt));
+      const meta = estado === 0 && destaque ? (nome === destaque ? 1 : 0.16) : c.alvo;
+      c.e += (meta - c.e) * (estatico ? 1 : 1 - Math.pow(0.002, dt));
       c.grupo.position.y = ABERTURA[nome] * abertura;
       for (const m of c.mats) {
         m.color.lerpColors(m.userData.apagado, m.userData.ativo, c.e);
@@ -294,6 +316,8 @@ export function criarCena(canvas, { estatico = false } = {}) {
   function redimensionar(w, h, dpr) {
     renderizador.setPixelRatio(dpr);
     renderizador.setSize(w, h, false);
+    largura = w;
+    altura = h;
     camera.aspect = w / h;
     // em tela estreita o módulo precisa de mais distância para caber
     fator = camera.aspect < 0.9 ? 1 + (0.9 - camera.aspect) * 1.7 : 1;
@@ -305,6 +329,21 @@ export function criarCena(canvas, { estatico = false } = {}) {
   }
 
   function definirPonteiro(x, y) { ponteiro.x = x; ponteiro.y = y; }
+  function destacar(nome) { destaque = nome; }
+
+  // Atualiza, em pixels do palco, a posição de cada âncora; chamar depois de aplicar().
+  function projetar() {
+    raiz.updateMatrixWorld(true);
+    camera.updateMatrixWorld();
+    for (const a of ANCORAS) {
+      tmp.copy(a.p);
+      camadas[a.camada].grupo.localToWorld(tmp);
+      tmp.project(camera);
+      a.x = (tmp.x * 0.5 + 0.5) * largura;
+      a.y = (-tmp.y * 0.5 + 0.5) * altura;
+      a.visivel = tmp.z < 1;
+    }
+  }
 
   function liberar() {
     cena.traverse((o) => { o.geometry?.dispose?.(); });
@@ -313,5 +352,5 @@ export function criarCena(canvas, { estatico = false } = {}) {
   }
 
   definirEstado(0);
-  return { definirEstado, definirPonteiro, tick, desenhar, redimensionar, liberar };
+  return { definirEstado, definirPonteiro, destacar, projetar, ancoras: ANCORAS, tick, desenhar, redimensionar, liberar };
 }

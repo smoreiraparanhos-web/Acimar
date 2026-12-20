@@ -1,0 +1,204 @@
+---
+/**
+ * Corte de uma instalação, desenhado pela rolagem: primeiro a estrutura e,
+ * depois, refrigeração, elétrica e hidráulica. O progresso (0 a 1) chega pela
+ * variável --p, gravada por src/scripts/corte.js. Sem JavaScript, em tela
+ * estreita ou com movimento reduzido, o desenho aparece completo e parado.
+ */
+import { areas } from '../data/empresa.js';
+
+const nome = (id: string) => areas.find((a) => a.id === id)!.nome;
+const fases = [
+  { id: 'obras', nome: nome('obras'), texto: 'Base, paredes e cobertura.' },
+  { id: 'refrigeracao', nome: nome('refrigeracao'), texto: 'Câmara frigorífica e unidade condensadora.' },
+  { id: 'eletrica', nome: nome('eletrica'), texto: 'Quadro de distribuição e circuitos.' },
+  { id: 'hidraulica', nome: nome('hidraulica'), texto: 'Reservatório, tubulação e registro.' },
+];
+const colunas = [120, 360, 600, 840, 1080];
+---
+<section class="secao secao-escura corte" id="instalacao" aria-labelledby="corte-titulo" data-corte>
+  <div class="trilho">
+    <div class="palco">
+      <div class="texto">
+        <h2 class="titulo-secao titulo-forte" id="corte-titulo">Por dentro de uma instalação.</h2>
+        <p class="intro">Estrutura, refrigeração, elétrica e hidráulica trabalham juntas: o que falha em uma costuma aparecer nas outras.</p>
+        <ol class="fases">
+          {fases.map((f) => (
+            <li class={`fase f-${f.id}`}>
+              <span class="fase-nome">{f.nome}</span>
+              <span class="fase-texto">{f.texto}</span>
+            </li>
+          ))}
+        </ol>
+        <p class="pendente">Exemplo ilustrativo; validar com a empresa</p>
+      </div>
+
+      <figure class="cena">
+        <svg viewBox="0 0 1200 620" role="img" aria-label="Corte esquemático de uma instalação com estrutura, câmara frigorífica, quadro elétrico e reservatório de água." fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+          <!-- chão e fundações -->
+          <g class="g-obras">
+            <path class="tr" pathLength="1" d="M60 540H1140" />
+            <path class="tr" pathLength="1" d="M120 540V209M1080 540V209" />
+            <path class="tr fino" pathLength="1" d="M360 540V181M600 540V152M840 540V181" />
+            {colunas.map((x) => <path class="tr" pathLength="1" d={`M${x - 14} 540v18h28v-18`} />)}
+            <path class="tr" pathLength="1" d="M100 200L600 140L1100 200" />
+            <path class="tr" pathLength="1" d="M100 212L600 152L1100 212" />
+            <path class="tr" pathLength="1" d="M120 240H1080" />
+            <path class="tr fino" pathLength="1" d="M120 240L240 195L360 240L480 166L600 240L720 166L840 240L960 195L1080 240" />
+            <path class="tr fino cota" pathLength="1" d="M120 92H1080M120 84v16M1080 84v16" />
+            <text class="rotulo rt-obras" x="600" y="80" text-anchor="middle">ESTRUTURA</text>
+          </g>
+
+          <!-- refrigeração -->
+          <g class="g-refrigeracao">
+            <path class="tr" pathLength="1" d="M180 184H340" />
+            <rect class="tr" pathLength="1" x="190" y="120" width="140" height="52" />
+            <circle class="tr" pathLength="1" cx="230" cy="146" r="18" />
+            <circle class="tr" pathLength="1" cx="290" cy="146" r="18" />
+            <path class="tr fino" pathLength="1" d="M200 172v12M320 172v12" />
+            <rect class="tr" pathLength="1" x="150" y="330" width="320" height="210" />
+            <rect class="tr fino" pathLength="1" x="162" y="342" width="296" height="198" />
+            <rect class="tr" pathLength="1" x="382" y="388" width="62" height="152" />
+            <path class="tr" pathLength="1" d="M430 460v22" />
+            <rect class="tr" pathLength="1" x="190" y="350" width="150" height="30" />
+            <circle class="tr fino" pathLength="1" cx="222" cy="365" r="11" />
+            <circle class="tr fino" pathLength="1" cx="306" cy="365" r="11" />
+            <path class="tr linha-frio" pathLength="1" d="M250 172V350M270 172V350" />
+            <text class="rotulo rt-refrigeracao" x="310" y="318" text-anchor="middle">CÂMARA FRIGORÍFICA</text>
+          </g>
+
+          <!-- elétrica -->
+          <g class="g-eletrica">
+            <path class="tr" pathLength="1" d="M470 262H1040M470 270H1040" />
+            <path class="tr fino" pathLength="1" d="M540 270v30M800 270v30" />
+            <circle class="tr" pathLength="1" cx="540" cy="308" r="9" />
+            <circle class="tr" pathLength="1" cx="800" cy="308" r="9" />
+            <rect class="tr" pathLength="1" x="640" y="340" width="82" height="112" />
+            <path class="tr fino" pathLength="1" d="M652 356h58M652 368h58" />
+            {[0, 1, 2, 3].map((i) => <rect class="tr fino" pathLength="1" x={654 + i * 14} y="388" width="10" height="26" />)}
+            <path class="tr linha-eletrica" pathLength="1" d="M681 340V270" />
+            <path class="tr linha-eletrica" pathLength="1" d="M700 452V506H758" />
+            <path class="tr fino" pathLength="1" d="M668 452V540M660 556h16M664 564h8" />
+            <text class="rotulo rt-eletrica" x="681" y="330" text-anchor="middle">QUADRO</text>
+          </g>
+
+          <!-- hidráulica -->
+          <g class="g-hidraulica">
+            <rect class="tr" pathLength="1" x="900" y="96" width="100" height="74" />
+            <path class="tr fino" pathLength="1" d="M900 112h100M900 154h100M912 170v13M988 170v13" />
+            <path class="tr linha-agua" pathLength="1" d="M950 170V500H826" />
+            <path class="tr linha-agua" pathLength="1" d="M950 440H1046V468" />
+            <path class="tr" pathLength="1" d="M938 300l12 8 12-8v16l-12-8-12 8z" />
+            <path class="tr fino" pathLength="1" d="M950 308v-14M942 294h16" />
+            <circle class="tr" pathLength="1" cx="790" cy="500" r="30" />
+            <rect class="tr" pathLength="1" x="764" y="488" width="52" height="24" />
+            <path class="tr fino" pathLength="1" d="M1034 468h24M1046 468v14" />
+            <path class="tr fino" pathLength="1" d="M826 500h-36M760 540v12h-80" />
+            <text class="rotulo rt-hidraulica" x="950" y="84" text-anchor="middle">RESERVATÓRIO</text>
+          </g>
+
+          <!-- pulsos: aparecem com o desenho completo -->
+          <g class="pulsos" aria-hidden="true">
+            <path class="pulso p-frio" d="M250 172V350" />
+            <path class="pulso p-frio" d="M270 350V172" />
+            <path class="pulso p-eletrico" d="M681 340V270M700 452V506H758" />
+            <path class="pulso p-agua" d="M950 170V500H826" />
+          </g>
+        </svg>
+        <figcaption>Corte esquemático de uma instalação, sem escala.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<style>
+  .corte { --p: 1; }
+  .palco {
+    display: grid;
+    grid-template-columns: minmax(0, 3.6fr) minmax(0, 8.4fr);
+    gap: var(--e7) clamp(24px, 4vw, 72px);
+    align-items: center;
+  }
+  .texto { display: grid; gap: var(--e5); align-content: center; }
+  /* a coluna é estreita: o título desce um degrau para a palavra mais longa caber */
+  .texto :global(h2.titulo-secao) { font-size: min(clamp(28px, 3.3vw, 52px), 7.6vw); }
+  .texto .intro { margin-top: 0; }
+  .fases { display: grid; border-top: 1px solid var(--linha); }
+  .fase {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "nome" "texto";
+    padding: var(--e3) 0;
+    border-bottom: 1px solid var(--linha);
+    transition: opacity 0.4s;
+  }
+  .fase-nome { grid-area: nome; font-weight: 800; font-stretch: 112%; text-transform: uppercase; letter-spacing: 0.01em; }
+  .fase-texto { grid-area: texto; color: var(--medio); font-size: 15px; line-height: 1.45; }
+
+  .cena { margin: 0; display: grid; gap: var(--e3); }
+  .cena svg { display: block; width: 100%; height: auto; max-height: calc(100svh - var(--cab) - var(--e8)); color: var(--papel); overflow: visible; }
+  .cena figcaption { font: 400 13px var(--mono); color: var(--medio); }
+
+  /* Traços: cada grupo se desenha numa faixa do progresso (--a a --b). */
+  .tr {
+    --a: 0; --b: 1;
+    stroke-dasharray: 1;
+    stroke-dashoffset: calc(1 - clamp(0, (var(--p) - var(--a)) / (var(--b) - var(--a)), 1));
+  }
+  .fino { stroke-width: 1; opacity: 0.8; }
+  .cota { stroke-dasharray: 1; stroke: #8C8F93; }
+  .g-obras { --a: 0; --b: 0.26; }
+  .g-refrigeracao { --a: 0.28; --b: 0.5; }
+  .g-eletrica { --a: 0.52; --b: 0.74; }
+  .g-hidraulica { --a: 0.76; --b: 0.98; }
+  .g-obras .tr { --a: 0; --b: 0.26; }
+  .g-refrigeracao .tr { --a: 0.28; --b: 0.5; }
+  .g-eletrica .tr { --a: 0.52; --b: 0.74; }
+  .g-hidraulica .tr { --a: 0.76; --b: 0.98; }
+  .linha-frio, .linha-agua { stroke: #7C97FF; }
+  .linha-eletrica { stroke: #F4F4F2; stroke-width: 2.4; }
+
+  .rotulo {
+    font: 500 14px var(--mono);
+    letter-spacing: 0.1em;
+    fill: var(--papel);
+    stroke: none;
+    opacity: clamp(0, (var(--p) - var(--a)) * 12, 1);
+  }
+  .rt-obras { --a: 0.2; }
+  .rt-refrigeracao { --a: 0.44; }
+  .rt-eletrica { --a: 0.68; }
+  .rt-hidraulica { --a: 0.9; }
+
+  .pulso { stroke-dasharray: 1 15; stroke-width: 3.2; opacity: 0; transition: opacity 0.6s; }
+  .p-frio, .p-agua { stroke: #AEC0FF; }
+  .p-eletrico { stroke: #FFFFFF; }
+
+  /* ---- Com rolagem presa (JavaScript, tela larga e movimento permitido) ---- */
+  .corte[data-pin] { padding-block: 0; }
+  .corte[data-pin] .trilho { height: 380svh; }
+  .corte[data-pin] .palco {
+    position: sticky;
+    top: var(--cab);
+    height: calc(100svh - var(--cab));
+    padding-block: var(--e6);
+  }
+  .corte[data-pin] .fase { opacity: 0.55; }
+  .corte[data-pin][data-fase="1"] .f-obras,
+  .corte[data-pin][data-fase="2"] .f-refrigeracao,
+  .corte[data-pin][data-fase="3"] .f-eletrica,
+  .corte[data-pin][data-fase="4"] .f-hidraulica { opacity: 1; }
+  .corte[data-pin][data-completo] .fase { opacity: 1; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .corte[data-completo] .pulso { opacity: 1; animation: pulsar 2.4s linear infinite; }
+    .corte[data-completo] .p-eletrico { animation-duration: 1.6s; }
+    @keyframes pulsar { to { stroke-dashoffset: -32; } }
+  }
+
+  @media (max-width: 900px) {
+    .palco { grid-template-columns: minmax(0, 1fr); }
+    .cena { order: -1; }
+    .cena svg { max-height: none; }
+  }
+</style>

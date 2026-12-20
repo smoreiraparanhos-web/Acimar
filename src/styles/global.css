@@ -214,15 +214,19 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 .titulo-forte.dividido.entrou .pt-i { transform: none; }
 
-/* Anel do ponteiro (telas com mouse) */
+/* Círculo do ponteiro (telas com mouse): substitui o cursor padrão */
+html.cursor-proprio, html.cursor-proprio * { cursor: none !important; }
+html.cursor-proprio :is(input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]), textarea) { cursor: text !important; }
 .anel {
   position: fixed;
   z-index: 200;
   top: 0;
   left: 0;
-  width: 34px;
-  height: 34px;
-  margin: -17px 0 0 -17px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin: -16px 0 0 -16px;
   border: 1.5px solid #fff;
   border-radius: 50%;
   pointer-events: none;
@@ -231,9 +235,28 @@ button, input, select, textarea { font: inherit; color: inherit; }
   transform: translate(var(--x, -100px), var(--y, -100px)) scale(0.5);
   transition: opacity 0.25s, width 0.3s, height 0.3s, margin 0.3s, background-color 0.3s;
 }
+.anel::after { content: ""; width: 4px; height: 4px; border-radius: 50%; background: #fff; transition: opacity 0.2s; }
 .anel.on { opacity: 1; transform: translate(var(--x, -100px), var(--y, -100px)) scale(1); }
-.anel.sobre { width: 58px; height: 58px; margin: -29px 0 0 -29px; border-width: 2px; }
+.anel.on.sobre-campo { opacity: 0; }
+.anel.sobre { width: 56px; height: 56px; margin: -28px 0 0 -28px; border-width: 2px; }
+.anel.sobre::after { opacity: 0; }
+.anel.rotulo { width: 72px; height: 72px; margin: -36px 0 0 -36px; background: rgb(255 255 255 / 0.14); }
+.anel.rotulo::after { opacity: 0; }
 .anel.press { width: 22px; height: 22px; margin: -11px 0 0 -11px; }
+.anel-texto { position: absolute; font: 600 11px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: #fff; opacity: 0; transition: opacity 0.2s; }
+.anel.rotulo .anel-texto { opacity: 1; }
+
+/* Brilho que segue o mouse (src/scripts/movimento.js, função luz) */
+.luz {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s;
+  background: radial-gradient(300px circle at var(--lx, 50%) var(--ly, 50%), var(--luz-cor, rgb(47 91 255 / 0.15)), transparent 70%);
+}
+.tocando > .luz { opacity: 1; }
 
 /* Etiqueta: rótulo curto em fita de cobre ou em contorno */
 .etiquetas { display: flex; flex-wrap: wrap; gap: var(--e2); }

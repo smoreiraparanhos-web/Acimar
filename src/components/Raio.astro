@@ -12,11 +12,11 @@ import { empresa, areas } from '../data/empresa.js';
 
 const linhas = ['Acimar', 'Marins'];
 const chaves = [{ id: 'geral', nome: 'Visão geral' }, ...areas.map((a) => ({ id: a.id, nome: a.nome }))];
-const complemento: Record<string, string> = {
-  refrigeracao: 'de refrigeração',
-  eletrica: 'de elétrica',
-  hidraulica: 'de hidráulica',
-  obras: 'de obras',
+const assunto: Record<string, string> = {
+  refrigeracao: 'refrigeração',
+  eletrica: 'elétrica',
+  hidraulica: 'hidráulica',
+  obras: 'obras e estruturas',
 };
 ---
 <section class="raio secao-escura" id="inicio" aria-labelledby="raio-titulo" data-raio>
@@ -32,22 +32,24 @@ const complemento: Record<string, string> = {
         </span>
       </h1>
 
+      <svg class="guia" data-guia aria-hidden="true"><polyline points="0,0 0,0" /><circle r="5" cx="0" cy="0" /><circle class="eco" r="5" cx="0" cy="0" /></svg>
+      <div class="partes" data-partes></div>
+
       <div class="painel" aria-live="polite">
         <div class="estagio ativo" data-estagio="0">
           <p class="oferta">Refrigeração, elétrica, hidráulica e obras para indústrias, comércios e residências.</p>
           <div class="botoes">
-            <a class="btn" href="#orcamento">Pedir orçamento</a>
+            <a class="btn" href="#contato">Entrar em contato</a>
             <a class="btn btn-linha" href="#especialidades">Ver especialidades</a>
           </div>
         </div>
         {areas.map((area, i) => (
           <div class="estagio" data-estagio={i + 1}>
-            <p class="camada">Camada {i + 1} de {areas.length}</p>
             <p class="area-nome">{area.nome}</p>
             <ul class="lista">
               {area.especialidades.map((e) => <li>{e}</li>)}
             </ul>
-            <a class="btn" href="#orcamento" data-area={area.nome}>Pedir orçamento {complemento[area.id]}</a>
+            <a class="btn" href="#contato" data-area={area.nome}>Falar sobre {assunto[area.id]}</a>
           </div>
         ))}
       </div>
@@ -93,7 +95,26 @@ const complemento: Record<string, string> = {
     transform-origin: 0 0;
     transition: transform 0.9s cubic-bezier(0.6, 0, 0.2, 1);
   }
-  .nome { display: block; font-size: min(12.6vw, 22svh); }
+  /* O nome ganha vida sem mudar de forma: um brilho segue o ponteiro (--mx e --my,
+     gravados por src/scripts/raio.js) e, de tempos em tempos, uma passada de luz o cruza. */
+  .nome {
+    display: block;
+    font-size: min(12.6vw, 22svh);
+    background:
+      radial-gradient(circle 2.2em at var(--mx, -50%) var(--my, -50%), #7C97FF 0, rgb(233 236 241 / 0) 100%),
+      linear-gradient(105deg, transparent 44%, #8FA8FF 50%, transparent 56%) 130% 0 / 260% 100% no-repeat,
+      var(--papel);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .nome { animation: passada 9s ease-in-out infinite; }
+    @keyframes passada {
+      0%, 55% { background-position: 0 0, 130% 0, 0 0; }
+      100% { background-position: 0 0, -30% 0, 0 0; }
+    }
+  }
   .linha {
     display: block;
     font-weight: 900;
@@ -120,7 +141,6 @@ const complemento: Record<string, string> = {
   :global(html.js) .estagio + .estagio { margin-top: 0; }
   .oferta { font-size: clamp(18px, 0.7vw + 15px, 24px); line-height: 1.4; max-width: 30ch; }
   .estagio .botoes { margin-top: var(--e5); }
-  .camada { font-size: 14px; line-height: 1.3; color: var(--texto-escuro); }
   .area-nome {
     margin: 6px 0 14px;
     font-size: clamp(30px, 3.4vw, 54px);
@@ -133,6 +153,42 @@ const complemento: Record<string, string> = {
   .lista { display: grid; gap: 4px; margin-bottom: var(--e5); font-size: clamp(16px, 0.3vw + 15px, 18px); color: var(--texto-escuro); }
   .lista li { display: grid; grid-template-columns: 14px minmax(0, 1fr); gap: 10px; }
   .lista li::before { content: ""; height: 2px; margin-top: 0.7em; background: var(--sinal); }
+
+
+  /* ---------- Maquete com informação ancorada (tela larga, com 3D) ---------- */
+  .guia { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; pointer-events: none; opacity: 0; transition: opacity 0.3s; }
+  .guia.on { opacity: 1; }
+  .guia polyline { fill: none; stroke: var(--sinal); stroke-width: 1.25; }
+  .guia circle { fill: var(--sinal); }
+  .guia .eco { fill: none; stroke: var(--sinal); stroke-width: 1.25; }
+  .partes { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    .guia .eco { animation: pulsar-guia 2.4s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+    @keyframes pulsar-guia { 0% { opacity: 0.8; transform: scale(1); } 100% { opacity: 0; transform: scale(3.2); } }
+  }
+  @media (max-width: 900px) {
+    .guia, .partes { display: none; }
+  }
+  @media (min-width: 901px) {
+    /* o painel deixa de ser um bloco no canto: a ficha da camada flutua perto da peça */
+    :global(.raio.pronto) .painel { inset: 0; width: auto; pointer-events: none; }
+    :global(.raio.pronto) .estagio { pointer-events: auto; }
+    :global(.raio.pronto) .estagio[data-estagio="0"] { position: absolute; left: var(--lado); bottom: clamp(16px, 3vw, 40px); width: min(440px, 40vw); }
+    :global(.raio.pronto) .estagio:not([data-estagio="0"]) {
+      position: absolute;
+      left: var(--lado);
+      top: var(--fy, 140px);
+      width: clamp(264px, 26vw, 340px);
+      padding: 20px 22px 22px;
+      border: 1px solid var(--linha-escura);
+      border-top: 2px solid var(--sinal);
+      background: rgb(7 8 11 / 0.78);
+      backdrop-filter: blur(8px);
+    }
+    :global(.raio.pronto) .estagio:not([data-estagio="0"]) .area-nome { font-size: clamp(20px, 1.85vw, 27px); margin: 0 0 12px; overflow-wrap: anywhere; }
+    :global(.raio.pronto) .estagio:not([data-estagio="0"]) .btn { max-width: 100%; }
+    :global(.raio.pronto) .estagio:not([data-estagio="0"]) .lista { margin-bottom: var(--e4); font-size: 16px; }
+  }
 
   /* ---------- Chaves ---------- */
   .chaves {
@@ -192,4 +248,60 @@ const complemento: Record<string, string> = {
   @media (max-width: 420px) {
     .estagio .btn-linha { display: none; }
   }
+</style>
+<style is:global>
+  /* Rótulos criados por src/scripts/raio.js: sem atributo de escopo, por isso o estilo é global */
+  .parte {
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: -18px 0 0 -18px;
+    padding: 9px;
+    border: 0;
+    background: none;
+    color: var(--papel);
+    font: inherit;
+    text-align: left;
+    opacity: 0;
+    transform: translate(var(--x, -99px), var(--y, -99px));
+    transition: opacity 0.3s;
+  }
+  .parte.ponto, .parte.mostra { pointer-events: auto; cursor: pointer; }
+  .parte.ponto { opacity: 0.85; }
+  .parte.mostra { opacity: 1; }
+  .parte-ponto {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    border: 1.5px solid var(--papel);
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--sinal) 0 3px, transparent 4px);
+  }
+  .parte.mostra .parte-ponto { background: radial-gradient(circle, var(--papel) 0 3px, transparent 4px); border-color: var(--sinal); }
+  .parte-nome {
+    padding: 4px 9px;
+    border-left: 2px solid var(--sinal);
+    background: rgb(7 8 11 / 0.82);
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    line-height: 1.3;
+    text-transform: uppercase;
+    white-space: nowrap;
+    opacity: 0;
+    transform: translateX(-6px);
+    transition: opacity 0.25s, transform 0.25s;
+  }
+  .parte.mostra .parte-nome { opacity: 1; transform: none; }
+  .parte.esq { flex-direction: row-reverse; margin-left: 0; transform: translate(calc(var(--x, -99px) - 100% + 18px), var(--y, -99px)); }
+  .parte.esq .parte-nome { border-left: 0; border-right: 2px solid var(--sinal); transform: translateX(6px); }
+  .parte.mostra.esq .parte-nome { transform: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    .parte.ponto .parte-ponto { animation: pulsar-ponto 2.4s ease-out infinite; }
+    @keyframes pulsar-ponto { 0% { box-shadow: 0 0 0 0 rgb(47 91 255 / 0.55); } 100% { box-shadow: 0 0 0 14px rgb(47 91 255 / 0); } }
+  }
+  @media (max-width: 900px) { .raio .parte { display: none; } }
 </style>

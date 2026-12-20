@@ -15,6 +15,8 @@ interface Props {
   descricao: string;
 }
 const { titulo, descricao } = Astro.props;
+// Em endereço com subpasta (GitHub Pages) o ícone precisa levar a pasta junto.
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const canonica = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : null;
 ---
 <!DOCTYPE html>
@@ -31,7 +33,7 @@ const canonica = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : nul
   <meta property="og:title" content={titulo}>
   <meta property="og:description" content={descricao}>
   <meta name="theme-color" content="#0B0B0C">
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href={`${base}/favicon.svg`} type="image/svg+xml">
   <link rel="preload" href={archivo} as="font" type="font/woff2" crossorigin>
   <!-- Marca o documento como capaz de executar scripts. Se os módulos não
        responderem em 3 s, a classe sai e a página volta à versão estática. -->

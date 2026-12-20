@@ -6,7 +6,9 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build && node ferramentas/hash-csp.mjs",
-    "preview": "astro preview"
+    "preview": "astro preview",
+    "build:pacote": "npm run build && node ferramentas/pacote-offline.mjs",
+    "build:arquivo": "npm run build:pacote && node ferramentas/arquivo-unico.mjs"
   },
   "engines": {
     "node": ">=22"

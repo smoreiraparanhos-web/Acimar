@@ -3,17 +3,19 @@ import { iniciarMenu } from './menu.js';
 import { iniciarRaio } from './raio.js';
 import { iniciarMovimento } from './movimento.js';
 import { iniciarPilares } from './pilares.js';
-import { iniciarOrcamento } from './orcamento.js';
+import { iniciarContato } from './contato.js';
 import { iniciarRevelar } from './revelar.js';
 import { iniciarDiagnostico } from './diagnostico.js';
+import { iniciarCorte } from './corte.js';
 
 iniciarMenu();
 iniciarRaio();
 iniciarMovimento();
 iniciarPilares();
-iniciarOrcamento();
+iniciarContato();
 iniciarRevelar();
 iniciarDiagnostico();
+iniciarCorte();
 
 // Confirma ao script do <head> que os módulos foram executados.
 document.documentElement.setAttribute('data-modulos', '');

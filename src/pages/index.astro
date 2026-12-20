@@ -3,13 +3,16 @@ import Base from '../layouts/Base.astro';
 import Raio from '../components/Raio.astro';
 import Letreiro from '../components/Letreiro.astro';
 import Portas from '../components/Portas.astro';
+import Atendidas from '../components/Atendidas.astro';
 import Plaqueta from '../components/Plaqueta.astro';
 import Clientes from '../components/Clientes.astro';
+import Corte from '../components/Corte.astro';
 import Manutencao from '../components/Manutencao.astro';
 import Diagnostico from '../components/Diagnostico.astro';
 import Trabalhos from '../components/Trabalhos.astro';
+import Campo from '../components/Campo.astro';
 import Processo from '../components/Processo.astro';
-import Orcamento from '../components/Orcamento.astro';
+import Contato from '../components/Contato.astro';
 ---
 <Base
   titulo="Acimar Marins · Refrigeração, elétrica, hidráulica e obras"
@@ -19,11 +22,14 @@ import Orcamento from '../components/Orcamento.astro';
   <Letreiro />
   <Portas />
   <Clientes />
+  <Atendidas />
   <Plaqueta />
   <div class="zebra" aria-hidden="true"></div>
+  <Corte />
   <Manutencao />
   <Diagnostico />
   <Trabalhos />
+  <Campo />
   <Processo />
-  <Orcamento />
+  <Contato />
 </Base>

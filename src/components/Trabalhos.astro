@@ -30,8 +30,8 @@ const registros = [
     {registros.map((r, i) => (
       <li class={`registro r${i + 1}`} data-revelar>
         <figure>
-          <div class="quadro" aria-hidden="true">
-            <span class="quadro-num">R-{String(i + 1).padStart(2, '0')}</span>
+          <div class="quadro" aria-hidden="true" data-luz>
+            <span class="quadro-nota">Foto a fornecer</span>
             <div class="quadro-desenho"><Area nome={r.desenho as any} /></div>
           </div>
           <figcaption>
@@ -62,6 +62,8 @@ const registros = [
   .r1 { grid-column: 1 / span 7; grid-row: span 2; }
   .r2, .r3 { grid-column: 8 / span 5; }
   figure { display: flex; flex-direction: column; height: 100%; }
+  /* O quadro é uma prancha de reserva: grade de milímetros, marcas de corte nos
+     cantos e o desenho da área em escala grande, até chegar a fotografia. */
   .quadro {
     position: relative;
     flex: 1;
@@ -71,30 +73,46 @@ const registros = [
     aspect-ratio: 16 / 10;
     overflow: hidden;
     background:
-      repeating-linear-gradient(-45deg, #D9D6CD 0 1px, transparent 1px 11px),
+      linear-gradient(var(--linha) 1px, transparent 1px) 0 0 / 24px 24px,
+      linear-gradient(90deg, var(--linha) 1px, transparent 1px) 0 0 / 24px 24px,
       var(--papel-2);
     border: 1px solid var(--linha);
+    transition: border-color 0.3s;
   }
-  .r1 .quadro { aspect-ratio: auto; }
-  .quadro-num {
+  .quadro::before,
+  .quadro::after {
+    content: "";
     position: absolute;
-    top: 0;
-    left: 0;
-    padding: 6px 10px;
-    background: var(--grafite);
-    color: var(--papel);
-    font: 500 12px var(--mono);
+    width: 18px;
+    height: 18px;
+    border: 0 solid var(--grafite);
+    opacity: 0.55;
+    transition: opacity 0.3s, transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .quadro::before { right: 14px; top: 14px; border-width: 1.5px 1.5px 0 0; }
+  .quadro::after { left: 14px; bottom: 14px; border-width: 0 0 1.5px 1.5px; }
+  .registro:hover .quadro { border-color: var(--grafite); }
+  .registro:hover .quadro::before { opacity: 1; transform: translate(4px, -4px); }
+  .registro:hover .quadro::after { opacity: 1; transform: translate(-4px, 4px); }
+  .r1 .quadro { aspect-ratio: auto; }
+  .quadro-nota {
+    position: absolute;
+    z-index: 1;
+    right: 14px;
+    bottom: 12px;
+    font: 500 11px var(--mono);
     letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--medio);
   }
   .quadro-desenho {
-    width: 46%;
-    padding: var(--e3);
-    background: var(--papel-2);
-    color: #7F858A;
-    transition: color 0.4s;
+    width: 74%;
+    color: #4A515B;
+    translate: calc(var(--nx, 0) * 16px) calc(var(--ny, 0) * 10px);
+    transition: color 0.4s, transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1), translate 0.3s ease-out;
   }
-  .r1 .quadro-desenho { width: 56%; }
-  .registro:hover .quadro-desenho { color: var(--grafite); }
+  .r1 .quadro-desenho { width: 70%; }
+  .registro:hover .quadro-desenho { color: var(--grafite); transform: scale(1.04); }
   figcaption {
     display: flex;
     flex-wrap: wrap;
@@ -115,12 +133,20 @@ const registros = [
     .r1 { grid-column: 1 / -1; grid-row: auto; }
     .r1 .quadro { aspect-ratio: 16 / 9; }
   }
+  @media (prefers-reduced-motion: reduce) {
+    .quadro::before, .quadro::after, .quadro-desenho { transition: none; }
+    .registro:hover .quadro-desenho { transform: none; }
+  }
   @media (max-width: 560px) {
     .registros { gap: var(--e5) var(--e3); margin-top: var(--e6); }
     .quadro { aspect-ratio: 1; }
-    .quadro-num { padding: 4px 8px; font-size: 11px; }
-    .quadro-desenho { width: 70%; padding: var(--e2); }
-    .r1 .quadro-desenho { width: 50%; }
+    .quadro-nota { display: none; }
+    .quadro-desenho { width: 84%; }
+    .r1 .quadro-desenho { width: 66%; }
+    /* seis registros: o último ocupa a linha inteira para não ficar sozinho */
+    .r6 { grid-column: 1 / -1; }
+    .r6 .quadro { aspect-ratio: 16 / 9; }
+    .r6 .quadro-desenho { width: 50%; }
     figcaption { flex-direction: column; gap: 2px; }
     .area { order: 0; font-size: 11px; }
     .tipo { font-size: 16px; }

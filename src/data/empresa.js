@@ -13,6 +13,12 @@ export const empresa = {
   inicio: null, // ano de início das atividades
 };
 
+// Empresas atendidas. A seção "Empresas atendidas" só aparece quando há itens aqui.
+// Inclua uma empresa somente com a confirmação do Acimar e a autorização por escrito
+// da própria empresa para exibir o nome. Formato: { nome: 'Nome', servico: 'Refrigeração' }
+// (servico é opcional: use o nome de uma das quatro áreas).
+export const empresasAtendidas = [];
+
 export const linkWhatsApp = (texto = '') =>
   `https://wa.me/${empresa.whatsapp}${texto ? `?text=${encodeURIComponent(texto)}` : ''}`;
 
