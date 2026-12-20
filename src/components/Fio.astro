@@ -1,0 +1,43 @@
+---
+/** Fio de progresso lateral (src/scripts/fio.js). Só aparece em telas largas com mouse. */
+---
+<div class="fio" data-fio aria-hidden="true">
+  <span class="trilho"><span class="enche"></span></span>
+  <span class="nome" data-fio-nome>Início</span>
+</div>
+
+<style>
+  .fio { display: none; }
+  @media (min-width: 1280px) and (hover: hover) and (pointer: fine) {
+    :global(html.js) .fio {
+      position: fixed;
+      z-index: 40;
+      left: 22px;
+      top: 50%;
+      display: flex;
+      align-items: stretch;
+      gap: 10px;
+      height: 34svh;
+      transform: translateY(-50%);
+      color: #fff;
+      mix-blend-mode: difference;
+      pointer-events: none;
+    }
+    .trilho { position: relative; width: 1px; background: rgb(255 255 255 / 0.28); }
+    .enche {
+      position: absolute;
+      inset: 0;
+      background: #fff;
+      transform-origin: top;
+      transform: scaleY(var(--fio, 0));
+    }
+    .nome {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      font: 500 11px var(--mono);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+  }
+</style>

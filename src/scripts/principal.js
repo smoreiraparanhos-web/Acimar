@@ -7,6 +7,7 @@ import { iniciarContato } from './contato.js';
 import { iniciarRevelar } from './revelar.js';
 import { iniciarDiagnostico } from './diagnostico.js';
 import { iniciarCorte } from './corte.js';
+import { iniciarFio } from './fio.js';
 
 iniciarMenu();
 iniciarRaio();
@@ -16,6 +17,7 @@ iniciarContato();
 iniciarRevelar();
 iniciarDiagnostico();
 iniciarCorte();
+iniciarFio();
 
 // Confirma ao script do <head> que os módulos foram executados.
 document.documentElement.setAttribute('data-modulos', '');
