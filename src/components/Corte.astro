@@ -15,6 +15,14 @@ const fases = [
   { id: 'hidraulica', nome: nome('hidraulica'), texto: 'Reservatório, tubulação e registro.' },
 ];
 const colunas = [120, 360, 600, 840, 1080];
+const ventoinha = (cx: number, cy: number) =>
+  `M${cx} ${cy - 4}c6-8 14-6 16 0M${cx + 4} ${cy}c8 6 6 14 0 16M${cx} ${cy + 4}c-6 8-14 6-16 0M${cx - 4} ${cy}c-8-6-6-14 0-16`;
+// Painel de operação: o visitante liga os sistemas da instalação desenhada (src/scripts/corte.js).
+const operacoes = [
+  { id: 'eletrica', nome: 'Energizar o quadro', desligado: 'Desenergizado', ligado: 'Energizado' },
+  { id: 'refrigeracao', nome: 'Ligar a refrigeração', desligado: 'Desligada', ligado: 'Em operação', bloqueado: 'Sem energia' },
+  { id: 'hidraulica', nome: 'Abrir o registro', desligado: 'Fechado', ligado: 'Aberto' },
+];
 ---
 <section class="secao secao-escura corte" id="instalacao" aria-labelledby="corte-titulo" data-corte>
   <div class="trilho">
@@ -30,7 +38,6 @@ const colunas = [120, 360, 600, 840, 1080];
             </li>
           ))}
         </ol>
-        <p class="pendente">Exemplo ilustrativo; validar com a empresa</p>
       </div>
 
       <figure class="cena">
@@ -64,6 +71,18 @@ const colunas = [120, 360, 600, 840, 1080];
             <circle class="tr fino" pathLength="1" cx="222" cy="365" r="11" />
             <circle class="tr fino" pathLength="1" cx="306" cy="365" r="11" />
             <path class="tr linha-frio" pathLength="1" d="M250 172V350M270 172V350" />
+            <rect class="gelo" x="162" y="342" width="296" height="198" />
+            {[230, 290].map((cx) => (
+              <g class="ventoinha">
+                <circle class="tr fino" pathLength="1" cx={cx} cy="146" r="3" />
+                <path class="tr fino" pathLength="1" d={ventoinha(cx, 146)} />
+              </g>
+            ))}
+            <!-- termômetro da câmara: o nível cai quando a refrigeração opera -->
+            <rect class="tr fino" pathLength="1" x="490" y="350" width="12" height="150" rx="6" />
+            <circle class="tr fino" pathLength="1" cx="496" cy="510" r="11" />
+            <rect class="mercurio" x="493" y="353" width="6" height="150" rx="3" />
+            <text class="rt-temp" x="522" y="500" transform="rotate(-90 522 500)">TEMPERATURA</text>
             <text class="rotulo rt-refrigeracao" x="310" y="318" text-anchor="middle">CÂMARA FRIGORÍFICA</text>
           </g>
 
@@ -73,7 +92,12 @@ const colunas = [120, 360, 600, 840, 1080];
             <path class="tr fino" pathLength="1" d="M540 270v30M800 270v30" />
             <circle class="tr" pathLength="1" cx="540" cy="308" r="9" />
             <circle class="tr" pathLength="1" cx="800" cy="308" r="9" />
-            <rect class="tr" pathLength="1" x="640" y="340" width="82" height="112" />
+            <rect class="tr quadro-el" pathLength="1" x="640" y="340" width="82" height="112" />
+            <circle class="lamp-halo" cx="540" cy="308" r="38" />
+            <circle class="lamp-halo" cx="800" cy="308" r="38" />
+            <circle class="lamp" cx="540" cy="308" r="9" />
+            <circle class="lamp" cx="800" cy="308" r="9" />
+            <circle class="led" cx="700" cy="352" r="4" />
             <path class="tr fino" pathLength="1" d="M652 356h58M652 368h58" />
             {[0, 1, 2, 3].map((i) => <rect class="tr fino" pathLength="1" x={654 + i * 14} y="388" width="10" height="26" />)}
             <path class="tr linha-eletrica" pathLength="1" d="M681 340V270" />
@@ -89,7 +113,8 @@ const colunas = [120, 360, 600, 840, 1080];
             <path class="tr linha-agua" pathLength="1" d="M950 170V500H826" />
             <path class="tr linha-agua" pathLength="1" d="M950 440H1046V468" />
             <path class="tr" pathLength="1" d="M938 300l12 8 12-8v16l-12-8-12 8z" />
-            <path class="tr fino" pathLength="1" d="M950 308v-14M942 294h16" />
+            <path class="tr fino" pathLength="1" d="M950 308v-14" />
+            <path class="tr fino volante" pathLength="1" d="M940 294h20" />
             <circle class="tr" pathLength="1" cx="790" cy="500" r="30" />
             <rect class="tr" pathLength="1" x="764" y="488" width="52" height="24" />
             <path class="tr fino" pathLength="1" d="M1034 468h24M1046 468v14" />
@@ -105,6 +130,18 @@ const colunas = [120, 360, 600, 840, 1080];
             <path class="pulso p-agua" d="M950 170V500H826" />
           </g>
         </svg>
+        <div class="operacao" data-operacao>
+          <p class="op-titulo">Opere a instalação</p>
+          <div class="op-botoes">
+            {operacoes.map((o) => (
+              <button type="button" class="op" data-op={o.id} data-desligado={o.desligado} data-ligado={o.ligado} data-bloqueado={o.bloqueado} aria-pressed="false">
+                <span class="op-nome">{o.nome}</span>
+                <span class="op-sit">{o.desligado}</span>
+              </button>
+            ))}
+          </div>
+          <p class="op-msg" role="status" data-op-msg>Ligue os sistemas e veja o que depende de quê.</p>
+        </div>
         <figcaption>Corte esquemático de uma instalação, sem escala.</figcaption>
       </figure>
     </div>
@@ -170,7 +207,7 @@ const colunas = [120, 360, 600, 840, 1080];
   .rt-eletrica { --a: 0.68; }
   .rt-hidraulica { --a: 0.9; }
 
-  .pulso { stroke-dasharray: 1 15; stroke-width: 3.2; opacity: 0; transition: opacity 0.6s; }
+  .pulso { stroke-dasharray: 1 15; stroke-width: 3.2; transition: opacity 0.6s; }
   .p-frio, .p-agua { stroke: #AEC0FF; }
   .p-eletrico { stroke: #FFFFFF; }
 
@@ -191,9 +228,77 @@ const colunas = [120, 360, 600, 840, 1080];
   .corte[data-pin][data-completo] .fase { opacity: 1; }
 
   @media (prefers-reduced-motion: no-preference) {
-    .corte[data-completo] .pulso { opacity: 1; animation: pulsar 2.4s linear infinite; }
-    .corte[data-completo] .p-eletrico { animation-duration: 1.6s; }
     @keyframes pulsar { to { stroke-dashoffset: -32; } }
+  }
+
+
+  /* ---------- Painel de operação ---------- */
+  .corte { --morto: #566075; }
+  .linha-frio, .linha-agua { stroke: var(--morto); transition: stroke 0.5s; }
+  .linha-eletrica { stroke: #8C8F93; transition: stroke 0.5s; }
+  .corte[data-liga~="refrigeracao"] .linha-frio, .corte[data-liga~="hidraulica"] .linha-agua { stroke: #7C97FF; }
+  .corte[data-liga~="eletrica"] .linha-eletrica { stroke: #FFFFFF; }
+  .pulso { opacity: 0; }
+  .lamp, .lamp-halo, .gelo { stroke: none; opacity: 0; transition: opacity 0.6s; }
+  .lamp { fill: #F4F4F2; filter: drop-shadow(0 0 8px #AEC0FF); }
+  .lamp-halo { fill: #7C97FF; }
+  .gelo { fill: #7C97FF; transition-duration: 3s; }
+  .led { fill: #2F5BFF; stroke: none; opacity: 0.35; transition: opacity 0.4s; }
+  .mercurio { fill: #7C97FF; stroke: none; transform-box: fill-box; transform-origin: bottom; transform: scaleY(0.82); transition: transform 4.5s ease-in-out; }
+  .rt-temp { font: 500 12px var(--mono); letter-spacing: 0.1em; fill: var(--papel); stroke: none; opacity: clamp(0, (var(--p) - 0.44) * 12, 1); }
+  .volante { transform-box: fill-box; transform-origin: center; transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .ventoinha { transform-box: fill-box; transform-origin: center; }
+  .corte[data-liga~="eletrica"] .lamp { opacity: 0.95; }
+  .corte[data-liga~="eletrica"] .lamp-halo { opacity: 0.14; }
+  .corte[data-liga~="eletrica"] .led { opacity: 1; filter: drop-shadow(0 0 6px #2F5BFF); }
+  .corte[data-liga~="eletrica"] .quadro-el { stroke: #AEC0FF; }
+  .corte[data-liga~="refrigeracao"] .gelo { opacity: 0.13; }
+  .corte[data-liga~="refrigeracao"] .mercurio { transform: scaleY(0.18); }
+  .corte[data-liga~="hidraulica"] .volante { transform: rotate(90deg); }
+  .corte[data-liga~="eletrica"] .p-eletrico, .corte[data-liga~="refrigeracao"] .p-frio, .corte[data-liga~="hidraulica"] .p-agua { opacity: 1; }
+  .cena.negado .led { fill: #FF5A5A; opacity: 1; filter: drop-shadow(0 0 6px #FF5A5A); }
+
+  .operacao { display: grid; gap: var(--e3); }
+  .op-titulo { font: 500 12px var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--medio); }
+  .op-botoes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--e3); }
+  .op {
+    display: grid;
+    gap: 2px;
+    min-height: 56px;
+    padding: 10px 16px;
+    border: 1px solid var(--linha);
+    background: transparent;
+    color: var(--papel);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.25s, border-color 0.25s, opacity 0.25s;
+  }
+  .op:hover { border-color: var(--papel); }
+  .op-nome { font-weight: 700; font-size: 16px; line-height: 1.25; }
+  .op-sit { font: 500 12px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--medio); }
+  .op[aria-pressed="true"] { background: var(--sinal); border-color: var(--sinal); }
+  .op[aria-pressed="true"] .op-sit { color: #fff; }
+  .op[aria-disabled="true"] { opacity: 0.6; }
+  .op-msg { min-height: 3em; font-size: 15px; line-height: 1.5; color: var(--medio); }
+  :global(html:not(.js)) .operacao { display: none; }
+  .corte[data-pin] .operacao { transition: opacity 0.5s; }
+  .corte[data-pin]:not([data-completo]) .operacao { opacity: 0; pointer-events: none; }
+  .corte[data-pin] .cena svg { max-height: calc(100svh - var(--cab) - var(--e8) - 190px); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .corte[data-liga~="eletrica"] .p-eletrico, .corte[data-liga~="refrigeracao"] .p-frio, .corte[data-liga~="hidraulica"] .p-agua { animation: pulsar 2.4s linear infinite; }
+    .corte[data-liga~="eletrica"] .p-eletrico { animation-duration: 1.6s; }
+    .corte[data-liga~="refrigeracao"] .ventoinha { animation: girar 1.1s linear infinite; }
+    .cena.negado .quadro-el { animation: negar 0.5s; }
+    @keyframes girar { to { transform: rotate(360deg); } }
+    @keyframes negar { 0%, 100% { translate: 0 0; } 25% { translate: -5px 0; } 75% { translate: 5px 0; } }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .mercurio, .volante, .gelo, .lamp, .lamp-halo, .led, .op { transition: none; }
+  }
+  @media (max-width: 900px) {
+    .op-botoes { grid-template-columns: minmax(0, 1fr); }
   }
 
   @media (max-width: 900px) {

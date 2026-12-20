@@ -46,6 +46,7 @@ const assunto: Record<string, string> = {
         {areas.map((area, i) => (
           <div class="estagio" data-estagio={i + 1}>
             <p class="area-nome">{area.nome}</p>
+            <p class="resumo">{area.descricao}</p>
             <ul class="lista">
               {area.especialidades.map((e) => <li>{e}</li>)}
             </ul>
@@ -124,6 +125,13 @@ const assunto: Record<string, string> = {
     text-transform: uppercase;
     white-space: nowrap;
   }
+  /* abertura: cada linha do nome sobe de uma máscara, uma depois da outra */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.js) .linha { animation: nome-sobe 1.1s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+    :global(html.js) .linha:nth-child(2) { animation-delay: 0.18s; }
+    :global(html.js) .linha:nth-child(3) { animation-delay: 0.36s; }
+    @keyframes nome-sobe { from { clip-path: inset(0 0 100% 0); transform: translateY(40%); } to { clip-path: inset(0 0 -10% 0); transform: none; } }
+  }
   /* depois da visão geral, o nome vira a assinatura do canto */
   :global(.raio[data-estado]:not([data-estado="0"])) h1 { transform: scale(0.26); }
 
@@ -150,6 +158,7 @@ const assunto: Record<string, string> = {
     letter-spacing: -0.01em;
     text-transform: uppercase;
   }
+  .resumo { max-width: 34ch; margin: 0 0 var(--e3); color: var(--papel); font-size: 15px; line-height: 1.5; }
   .lista { display: grid; gap: 4px; margin-bottom: var(--e5); font-size: clamp(16px, 0.3vw + 15px, 18px); color: var(--texto-escuro); }
   .lista li { display: grid; grid-template-columns: 14px minmax(0, 1fr); gap: 10px; }
   .lista li::before { content: ""; height: 2px; margin-top: 0.7em; background: var(--sinal); }

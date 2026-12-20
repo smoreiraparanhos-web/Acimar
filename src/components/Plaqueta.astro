@@ -41,10 +41,10 @@ const linhas = [
         <span class="placa-sub">Manutenção técnica</span>
       </figcaption>
       <dl class="placa-dados">
-        {linhas.map(({ rotulo, valor }) => (
+        {linhas.filter((l) => l.valor).map(({ rotulo, valor }) => (
           <div>
             <dt>{rotulo}</dt>
-            <dd>{valor ?? <span class="pendente">A confirmar</span>}</dd>
+            <dd>{valor}</dd>
           </div>
         ))}
       </dl>
