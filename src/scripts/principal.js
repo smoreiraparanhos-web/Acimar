@@ -8,6 +8,7 @@ import { iniciarRevelar } from './revelar.js';
 import { iniciarDiagnostico } from './diagnostico.js';
 import { iniciarCorte } from './corte.js';
 import { iniciarFio } from './fio.js';
+import { iniciarCircuitos } from './circuitos.js';
 
 iniciarMenu();
 iniciarRaio();
@@ -18,6 +19,7 @@ iniciarRevelar();
 iniciarDiagnostico();
 iniciarCorte();
 iniciarFio();
+iniciarCircuitos();
 
 // Confirma ao script do <head> que os módulos foram executados.
 document.documentElement.setAttribute('data-modulos', '');
