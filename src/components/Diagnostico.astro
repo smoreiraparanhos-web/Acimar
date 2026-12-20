@@ -1,0 +1,360 @@
+---
+/**
+ * Do sintoma à causa: o raciocínio de diagnóstico aplicado a cada área.
+ * Os casos são exemplos técnicos ilustrativos, não registros de obras da
+ * empresa, e ficam marcados como tal até a validação com o responsável.
+ *
+ * Estrutura: a lista de casos (`ol.casos`) é o conteúdo. Sem JavaScript, os
+ * quatro laudos aparecem empilhados. Com JavaScript, o corte esquemático de
+ * uma instalação e as abas deixam ver um laudo por vez, e a sonda do desenho
+ * vai até a área escolhida e mostra o defeito (src/scripts/diagnostico.js).
+ */
+const casos = [
+  {
+    id: 'hid', area: 'Hidráulica',
+    sintoma: 'Cano com vazamento ou mancha de umidade na parede.',
+    causas: 'Tubulação trincada, conexão mal vedada ou pressão acima do que a instalação suporta.',
+    risco: 'A umidade solta o revestimento e danifica o reboco, abre caminho para mofo e infiltração e eleva a conta de água.',
+    acao: 'Localizar o ponto exato, trocar o trecho afetado, testar a pressão e corrigir a origem do dano antes de fechar a parede.',
+  },
+  {
+    id: 'ele', area: 'Elétrica',
+    sintoma: 'Disjuntor que desarma com frequência e quadro quente ao toque.',
+    causas: 'Conexão frouxa, cabo menor do que a carga exige ou disjuntor no fim da vida útil.',
+    risco: 'Aquecimento dos cabos e do quadro, queda de tensão nos equipamentos e risco de incêndio.',
+    acao: 'Medir a corrente e a temperatura dos pontos de ligação, reapertar ou trocar os componentes e revisar a carga de cada circuito.',
+  },
+  {
+    id: 'ref', area: 'Refrigeração',
+    sintoma: 'Câmara fria que não mantém a temperatura e serpentina coberta de gelo.',
+    causas: 'Degelo deficiente, ventilador do evaporador parado ou falta de gás por vazamento.',
+    risco: 'O compressor trabalha sobrecarregado, o consumo de energia sobe e a mercadoria estraga.',
+    acao: 'Medir temperatura e pressão, localizar a falha de degelo ou o vazamento e programar o reparo fora do horário de pico.',
+  },
+  {
+    id: 'obr', area: 'Obras',
+    sintoma: 'Trinca em parede ou piso, ou ferrugem em estrutura metálica.',
+    causas: 'Infiltração de água, sobrecarga, movimentação da base ou proteção da pintura rompida.',
+    risco: 'A trinca se alarga, a umidade avança e a peça metálica perde resistência.',
+    acao: 'Eliminar a origem da umidade, tratar a ferrugem e refazer a proteção; se houver risco estrutural, indicar a avaliação de um engenheiro.',
+  },
+];
+const rotulos = { sintoma: 'O que se vê', causas: 'Causas prováveis', risco: 'Se ficar sem correção', acao: 'O que fazer' };
+---
+<section class="secao secao-escura diagnostico" id="diagnostico" aria-labelledby="diagnostico-titulo">
+  <div class="cab">
+    <h2 class="titulo-secao titulo-forte" id="diagnostico-titulo">Um defeito raramente vem sozinho.</h2>
+    <div class="texto">
+      <p class="intro">O olhar técnico não para no que quebrou: pergunta por que quebrou, o que mais pode ser afetado e o que fazer primeiro. Quatro exemplos de como esse raciocínio se aplica a cada área.</p>
+      <p class="pendente">Exemplos ilustrativos; validar com a empresa</p>
+    </div>
+  </div>
+
+  <div class="palco" data-revelar data-diagnostico>
+    <div class="abas" role="tablist" aria-label="Área do exemplo">
+      {casos.map((c, i) => (
+        <button type="button" role="tab" class="aba" id={`aba-${c.id}`} data-zona={c.id}
+          aria-controls={`caso-${c.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>
+          {c.area}
+        </button>
+      ))}
+    </div>
+
+    <figure class="cena" aria-hidden="true">
+      <svg viewBox="0 0 880 560" data-ativa="hid" focusable="false">
+        <path d="M40 0V560M80 0V560M120 0V560M160 0V560M200 0V560M240 0V560M280 0V560M320 0V560M360 0V560M400 0V560M440 0V560M480 0V560M520 0V560M560 0V560M600 0V560M640 0V560M680 0V560M720 0V560M760 0V560M800 0V560M840 0V560M0 40H880M0 80H880M0 120H880M0 160H880M0 200H880M0 240H880M0 280H880M0 320H880M0 360H880M0 400H880M0 440H880M0 480H880M0 520H880" class="grade-corte" />
+
+        <!-- estrutura da instalação, em corte -->
+        <g class="estrutura">
+          <path d="M20 500H860M20 524H860" />
+          <path d="M60 130H820M60 146H820" />
+          <path d="M820 130V500M796 146V500" />
+          <path d="M340 146V500M580 146V500" class="divisoria" />
+          <path d="M84 156H796" class="divisoria" />
+        </g>
+
+        <!-- hidráulica: cano, válvula, junta que vaza e mancha de umidade -->
+        <g class="zona ativa" data-zona="hid">
+          <rect class="alvo" x="96" y="156" width="236" height="340" />
+          <path d="M170 500V330H300" class="cano" />
+          <path d="M225 322L245 338V322L225 338Z" />
+          <circle cx="300" cy="330" r="5" />
+          <rect x="161" y="388" width="18" height="24" />
+          <g class="defeito">
+            <path d="M128 384C116 424 148 456 190 450C232 444 244 402 218 372C194 350 142 352 128 384Z" class="mancha" />
+            <path d="M144 392L196 440M158 380L214 434M180 372L228 420M136 420L168 448" class="hachura" />
+            <path d="M172 414V430M166 436V448M178 440V456" class="gota" />
+          </g>
+          <path class="mira" d="M104 300h16M104 300v16M324 300h-16M324 300v16M104 488h16M104 488v-16M324 488h-16M324 488v-16" />
+        </g>
+
+        <!-- elétrica: quadro, disjuntores e ponto de aquecimento -->
+        <g class="zona" data-zona="ele">
+          <rect class="alvo" x="344" y="156" width="232" height="340" />
+          <path d="M450 146V210" class="cano" />
+          <rect x="400" y="210" width="100" height="150" />
+          <rect x="408" y="218" width="84" height="134" />
+          <path d="M416 240h10v18h-10zM432 240h10v18h-10zM448 240h10v18h-10zM464 240h10v18h-10zM480 240h10v18h-10z" />
+          <path d="M416 290h10v18h-10zM432 290h10v18h-10zM448 290h10v18h-10zM464 290h10v18h-10zM480 290h10v18h-10z" />
+          <path d="M450 360V440H540" class="cano" />
+          <rect x="540" y="430" width="14" height="20" />
+          <g class="defeito">
+            <circle cx="453" cy="249" r="14" class="calor" />
+            <circle cx="453" cy="249" r="24" class="calor" />
+            <circle cx="453" cy="249" r="34" class="calor" />
+            <rect x="446" y="238" width="14" height="22" class="destaque" />
+          </g>
+          <path class="mira" d="M376 190h16M376 190v16M524 190h-16M524 190v16M376 384h16M376 384v-16M524 384h-16M524 384v-16" />
+        </g>
+
+        <!-- refrigeração: câmara fria, evaporador com gelo, condensadora -->
+        <g class="zona" data-zona="ref">
+          <rect class="alvo" x="584" y="60" width="208" height="436" />
+          <rect x="604" y="190" width="168" height="310" />
+          <rect x="716" y="340" width="44" height="160" />
+          <path d="M722 410v24" />
+          <rect x="628" y="204" width="100" height="26" />
+          <circle cx="652" cy="217" r="8" />
+          <circle cx="704" cy="217" r="8" />
+          <path d="M656 130V204M668 130V204" class="cano" />
+          <rect x="640" y="76" width="120" height="54" />
+          <circle cx="676" cy="103" r="16" />
+          <circle cx="724" cy="103" r="16" />
+          <path d="M676 93v20M666 103h20M724 93v20M714 103h20" />
+          <g class="defeito">
+            <path d="M634 232v10M642 232v14M650 232v9M658 232v13M666 232v10M674 232v15M682 232v9M690 232v14M698 232v10M706 232v13M714 232v9M722 232v12" class="gelo" />
+            <circle cx="662" cy="166" r="2.5" class="gas" />
+            <circle cx="670" cy="154" r="2" class="gas" />
+            <circle cx="664" cy="182" r="2" class="gas" />
+            <path d="M628 204H728V230H628Z" class="destaque" />
+          </g>
+          <path class="mira" d="M590 180h16M590 180v16M786 180h-16M786 180v16M590 490h16M590 490v-16M786 490h-16M786 490v-16" />
+        </g>
+
+        <!-- obras: coluna metálica com ferrugem e trinca no piso -->
+        <g class="zona" data-zona="obr">
+          <rect class="alvo" x="30" y="150" width="62" height="390" />
+          <rect x="56" y="146" width="28" height="354" />
+          <path d="M70 146V500" />
+          <rect x="46" y="496" width="48" height="8" />
+          <g class="defeito">
+            <path d="M104 500L111 509L103 515L112 521L108 524" class="trinca" />
+            <path d="M120 500L126 507L119 512" class="trinca" />
+            <circle cx="62" cy="452" r="2.4" class="ponto" />
+            <circle cx="72" cy="462" r="2.4" class="ponto" />
+            <circle cx="64" cy="472" r="2.4" class="ponto" />
+            <circle cx="78" cy="478" r="2.4" class="ponto" />
+            <circle cx="60" cy="486" r="2.4" class="ponto" />
+            <circle cx="74" cy="490" r="2.4" class="ponto" />
+            <path d="M58 440L66 448M76 446L82 454M60 464L68 470" class="hachura" />
+          </g>
+          <path class="mira" d="M36 400h16M36 400v16M152 400h-16M152 400v16M36 540h16M36 540v-16M152 540h-16M152 540v-16" />
+        </g>
+
+        <!-- sonda: vai até a área escolhida -->
+        <g class="sonda">
+          <path d="M0 40V548" />
+          <path d="M-7 34L0 44L7 34Z" class="ponta" />
+        </g>
+      </svg>
+      <figcaption>Corte esquemático de uma instalação, sem escala.</figcaption>
+    </figure>
+
+    <ol class="casos">
+      {casos.map((c) => (
+        <li class="caso" id={`caso-${c.id}`} data-zona={c.id}>
+          <h3 class="area">{c.area}</h3>
+          <dl>
+            {(['sintoma', 'causas', 'risco', 'acao'] as const).map((k) => (
+              <div class={k}><dt>{rotulos[k]}</dt><dd>{c[k]}</dd></div>
+            ))}
+          </dl>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .diagnostico { background: var(--grafite-2); }
+  .cab {
+    display: grid;
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    gap: var(--e5) clamp(32px, 5vw, 96px);
+    align-items: end;
+  }
+  .cab .intro { margin-top: 0; }
+  .texto .pendente { margin-top: var(--e4); }
+  h2.titulo-secao.titulo-forte { font-size: min(clamp(30px, 3.9vw, 58px), 7.4vw); }
+
+  .palco {
+    margin-top: clamp(40px, 5vw, 80px);
+    display: grid;
+    gap: var(--e5) clamp(24px, 4vw, 72px);
+  }
+
+  /* ---------- abas (só com JavaScript) ---------- */
+  .abas { display: none; }
+  :global(html.js) .abas {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border-bottom: 1px solid var(--linha-escura);
+  }
+  .aba {
+    position: relative;
+    min-height: 56px;
+    padding: var(--e4) var(--e3);
+    border: 0;
+    background: none;
+    color: var(--texto-escuro);
+    font-size: clamp(14px, 1.25vw, 20px);
+    font-weight: 900;
+    font-stretch: 118%;
+    letter-spacing: 0.01em;
+    line-height: 1.1;
+    text-align: left;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: color 0.2s;
+  }
+  .aba::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; bottom: -1px;
+    height: 3px;
+    background: var(--sinal);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .aba:hover { color: var(--papel); }
+  .aba[aria-selected="true"] { color: #fff; }
+  .aba[aria-selected="true"]::after { transform: none; }
+  .aba:focus-visible { outline: 2px solid var(--papel); outline-offset: -4px; }
+
+  /* ---------- corte esquemático ---------- */
+  .cena { display: none; margin: 0; }
+  :global(html.js) .cena { display: block; }
+  .cena svg { width: 100%; height: auto; overflow: visible; color: #7E8491; }
+  .cena svg * {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+  .cena .grade-corte { stroke: var(--linha-escura); stroke-width: 1; opacity: 0.22; }
+  .cena .estrutura { color: #5B606B; }
+  .cena .divisoria { stroke-dasharray: 6 6; }
+  .cena .cano { stroke-width: 4; }
+  .cena figcaption {
+    margin-top: var(--e3);
+    color: var(--texto-escuro);
+    font: 500 13px/1.4 var(--mono);
+    letter-spacing: 0.03em;
+  }
+
+  .zona { transition: color 0.35s; }
+  .zona.ativa { color: #fff; }
+  .cena .alvo { fill: transparent; stroke: none; pointer-events: all; cursor: pointer; }
+  .zona:not(.ativa):hover { color: #B4B6B9; }
+
+  /* defeito e moldura de inspeção só existem na área escolhida */
+  .defeito, .mira { opacity: 0; transition: opacity 0.3s; }
+  .zona.ativa .defeito, .zona.ativa .mira { opacity: 1; }
+  .defeito { color: #6F8CFF; }
+  .mira { stroke-width: 2; color: var(--papel); }
+  .defeito .hachura, .defeito .gelo { stroke-width: 1; }
+  .defeito .mancha, .defeito .calor { stroke-dasharray: 5 5; }
+  .defeito .ponto, .defeito .gas { fill: currentColor; stroke: none; }
+  .defeito .destaque { stroke-width: 2; }
+  .defeito .trinca { stroke-width: 2; }
+
+  .sonda { color: #6F8CFF; transition: transform 0.7s cubic-bezier(0.65, 0, 0.35, 1); transform: translateX(214px); }
+  .sonda .ponta { fill: currentColor; }
+  svg[data-ativa="hid"] .sonda { transform: translateX(214px); }
+  svg[data-ativa="ele"] .sonda { transform: translateX(450px); }
+  svg[data-ativa="ref"] .sonda { transform: translateX(688px); }
+  svg[data-ativa="obr"] .sonda { transform: translateX(94px); }
+
+  /* ---------- laudo: o raciocínio em cadeia ---------- */
+  .casos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e7) clamp(24px, 4vw, 72px); }
+  .caso { min-width: 0; }
+  .area {
+    font-size: clamp(20px, 1.8vw, 30px);
+    font-weight: 900;
+    font-stretch: 118%;
+    line-height: 1.1;
+    text-transform: uppercase;
+  }
+  dl { display: grid; margin-top: var(--e5); }
+  dl > div { position: relative; min-width: 0; padding: 0 0 var(--e5) var(--e6); }
+  dl > div:last-child { padding-bottom: 0; }
+  dl > div::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 0.3em;
+    width: 9px; height: 9px;
+    background: var(--grafite-2);
+    border: 2px solid var(--texto-escuro);
+    transform: rotate(45deg);
+  }
+  dl > div::after {
+    content: "";
+    position: absolute;
+    left: 5px; top: 1.6em; bottom: 0;
+    width: 1px;
+    background: var(--linha-escura);
+  }
+  dl > div:last-child::after { display: none; }
+  dl > .acao::before { background: var(--sinal); border-color: var(--sinal); }
+  dt {
+    margin-bottom: 4px;
+    color: var(--texto-escuro);
+    font: 500 13px/1.3 var(--mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  dd { font-size: clamp(15px, 0.25vw + 14px, 17px); line-height: 1.55; color: #D5D9E0; }
+  .risco dd, .acao dd { color: #fff; }
+
+  /* com JavaScript: cena à esquerda, um laudo à direita */
+  @media (min-width: 1101px) {
+    :global(html.js) .palco {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      grid-template-areas: "abas abas" "cena laudo";
+      align-items: start;
+    }
+    :global(html.js) .abas { grid-area: abas; }
+    :global(html.js) .cena { grid-area: cena; }
+    :global(html.js) .casos { grid-area: laudo; display: block; }
+  }
+  @media (max-width: 1100px) {
+    .cab { grid-template-columns: minmax(0, 1fr); }
+    .casos { grid-template-columns: minmax(0, 1fr); }
+    :global(html.js) .casos { display: block; }
+  }
+  @media (max-width: 600px) {
+    :global(html.js) .abas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .aba { min-height: 48px; padding: var(--e3) var(--e2); }
+  }
+  :global(html.js) .caso[hidden] { display: none; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* o laudo se monta passo a passo ao trocar de área */
+    :global(html.js) .caso:not([hidden]) dl > div { animation: entra 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+    :global(html.js) .caso:not([hidden]) dl > div:nth-child(2) { animation-delay: 0.12s; }
+    :global(html.js) .caso:not([hidden]) dl > div:nth-child(3) { animation-delay: 0.24s; }
+    :global(html.js) .caso:not([hidden]) dl > div:nth-child(4) { animation-delay: 0.36s; }
+    /* o defeito é "desenhado" quando a área é escolhida */
+    .zona.ativa .defeito > * { animation: traca 0.9s 0.35s ease-out both; }
+    .zona.ativa .calor, .zona.ativa .mancha { animation: pulsa 2.4s 1.2s ease-in-out infinite; }
+  }
+  @keyframes entra { from { opacity: 0; transform: translateY(10px); } }
+  @keyframes traca { from { opacity: 0; } }
+  @keyframes pulsa { 50% { opacity: 0.35; } }
+  @media (prefers-reduced-motion: reduce) {
+    .sonda, .zona, .defeito, .mira, .aba::after { transition: none; }
+  }
+</style>

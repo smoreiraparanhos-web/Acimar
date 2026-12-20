@@ -11,7 +11,6 @@ const periodos = ['Qualquer horário', 'Manhã', 'Tarde'];
 const saudacao = 'Olá! Gostaria de pedir um orçamento.';
 ---
 <section class="secao secao-orcamento" id="orcamento" aria-labelledby="orcamento-titulo">
-  <p class="carimbo"><b>07</b> Orçamento</p>
   <div class="grade">
     <div class="texto">
       <h2 class="titulo-secao titulo-forte" id="orcamento-titulo">Solicite um orçamento.</h2>
@@ -114,6 +113,8 @@ const saudacao = 'Olá! Gostaria de pedir um orçamento.';
 </section>
 
 <style>
+  /* "Orçamento." é a palavra mais longa da coluna: o tamanho acompanha a largura dela */
+  h2.titulo-secao.titulo-forte { font-size: min(clamp(30px, 3.7vw, 56px), 7vw); }
   .grade {
     display: grid;
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);

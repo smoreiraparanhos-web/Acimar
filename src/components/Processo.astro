@@ -1,24 +1,30 @@
 ---
 /** Etapas do atendimento, do contato à entrega. A confirmar com a empresa. */
+const icones = {
+  visita: '<path class="p " pathLength="1" d="M32 57C32 57 14 39 14 26a18 18 0 0 1 36 0C50 39 32 57 32 57Z"/><circle class="p " pathLength="1" cx="32" cy="26" r="6"/><path class="p " pathLength="1" d="M18 58H46"/>',
+  diagnostico: '<circle class="p " pathLength="1" cx="28" cy="28" r="17"/><path class="p " pathLength="1" d="M41 41L57 57"/><path class="p " pathLength="1" d="M15 28H22L25 21L30 35L33 28H41"/>',
+  proposta: '<path class="p " pathLength="1" d="M14 8H40L50 18V56H14Z"/><path class="p " pathLength="1" d="M40 8V18H50"/><path class="p " pathLength="1" d="M22 30H42M22 38H42M22 46H34"/>',
+  execucao: '<circle class="p " pathLength="1" cx="32" cy="32" r="15"/><circle class="p " pathLength="1" cx="32" cy="32" r="5"/><path class="p dente" pathLength="1" d="M50 32H56"/><path class="p dente" pathLength="1" d="M45.4 45.4L49.7 49.7"/><path class="p dente" pathLength="1" d="M32 50V56"/><path class="p dente" pathLength="1" d="M18.6 45.4L14.3 49.7"/><path class="p dente" pathLength="1" d="M14 32H8"/><path class="p dente" pathLength="1" d="M18.6 18.6L14.3 14.3"/><path class="p dente" pathLength="1" d="M32 14V8"/><path class="p dente" pathLength="1" d="M45.4 18.6L49.7 14.3"/>',
+  entrega: '<path class="p " pathLength="1" d="M10 40A24 24 0 0 1 54 40"/><path class="p " pathLength="1" d="M32 12V17M14 22L18 26M50 22L46 26"/><path class="p " pathLength="1" d="M32 40L43 25"/><circle class="p " pathLength="1" cx="32" cy="40" r="3"/><path class="p " pathLength="1" d="M20 54L28 60L44 48"/>',
+};
 const etapas = [
-  { nome: 'Visita técnica', texto: 'Levantamento no local: condições da instalação, medições e registro fotográfico.' },
-  { nome: 'Diagnóstico', texto: 'Identificação da causa do problema ou das necessidades da instalação.' },
-  { nome: 'Proposta', texto: 'Orçamento por escrito, com escopo, materiais, prazo e condições de pagamento.' },
-  { nome: 'Execução', texto: 'Serviço realizado conforme o escopo aprovado pelo cliente.' },
-  { nome: 'Teste e entrega', texto: 'Verificação do funcionamento e orientações de uso e de manutenção.' },
+  { icone: 'visita', nome: 'Visita técnica', texto: 'Levantamento no local: condições da instalação, medições e registro fotográfico.' },
+  { icone: 'diagnostico', nome: 'Diagnóstico', texto: 'Identificação da causa do problema, dos riscos que ele traz e do que deve ser feito primeiro.' },
+  { icone: 'proposta', nome: 'Proposta', texto: 'Orçamento por escrito, com escopo, prioridades, materiais, prazo e condições de pagamento.' },
+  { icone: 'execucao', nome: 'Execução', texto: 'Serviço realizado conforme o escopo aprovado pelo cliente.' },
+  { icone: 'entrega', nome: 'Teste e entrega', texto: 'Verificação do funcionamento e orientações de uso e de manutenção.' },
 ];
 ---
 <section class="secao secao-escura" id="processo" aria-labelledby="processo-titulo">
-  <p class="carimbo"><b>06</b> Processo</p>
   <div class="cab">
     <h2 class="titulo-secao titulo-forte" id="processo-titulo">Do primeiro contato à entrega.</h2>
     <p class="pendente">Etapas a confirmar com a empresa</p>
   </div>
 
   <ol class="etapas" data-revelar>
-    {etapas.map((e, i) => (
+    {etapas.map((e) => (
       <li>
-        <span class="no" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+        <svg class="ico" viewBox="0 0 64 64" aria-hidden="true" focusable="false" set:html={icones[e.icone]} />
         <h3>{e.nome}</h3>
         <p>{e.texto}</p>
       </li>
@@ -73,15 +79,16 @@ const etapas = [
     transform: rotate(45deg);
   }
   .etapas li:first-child::before { left: 0; }
-  .no {
-    font-size: clamp(56px, 6.4vw, 112px);
-    font-weight: 300;
-    font-stretch: 100%;
-    line-height: 0.9;
-    letter-spacing: -0.04em;
-    color: transparent;
-    -webkit-text-stroke: 1.25px var(--cobre-claro);
+  .ico { width: clamp(52px, 4.6vw, 76px); height: auto; color: var(--papel); overflow: visible; }
+  .ico :global(*) {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.25;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
   }
+  .ico :global(.dente) { stroke-width: 5; stroke-linecap: butt; }
   h3 { margin-top: var(--e3); font-size: clamp(20px, 1.6vw, 26px); font-stretch: 112%; }
   .etapas p { color: var(--medio); font-size: 16px; line-height: 1.55; }
 
@@ -94,6 +101,14 @@ const etapas = [
     :global(html.js) .etapas.visivel li:nth-child(3) { transition-delay: 0.5s; }
     :global(html.js) .etapas.visivel li:nth-child(4) { transition-delay: 0.75s; }
     :global(html.js) .etapas.visivel li:nth-child(5) { transition-delay: 1s; }
+    /* o ícone é traçado depois que a etapa aparece */
+    :global(html.js) .ico :global(.p) { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.1s cubic-bezier(0.65, 0, 0.35, 1); }
+    :global(html.js) .etapas.visivel .ico :global(.p) { stroke-dashoffset: 0; }
+    :global(html.js) .etapas.visivel li:nth-child(1) .ico :global(.p) { transition-delay: 0.3s; }
+    :global(html.js) .etapas.visivel li:nth-child(2) .ico :global(.p) { transition-delay: 0.55s; }
+    :global(html.js) .etapas.visivel li:nth-child(3) .ico :global(.p) { transition-delay: 0.8s; }
+    :global(html.js) .etapas.visivel li:nth-child(4) .ico :global(.p) { transition-delay: 1.05s; }
+    :global(html.js) .etapas.visivel li:nth-child(5) .ico :global(.p) { transition-delay: 1.3s; }
   }
 
   @media (max-width: 1100px) {
@@ -119,13 +134,13 @@ const etapas = [
     .etapas li:last-child { padding-bottom: 0; }
     .etapas li::before,
     .etapas li:first-child::before { top: calc(0.6em - 6px); left: 0; z-index: 1; }
-    .no { grid-row: span 2; font-size: clamp(48px, 11vw, 88px); }
+    .ico { grid-row: span 2; width: clamp(48px, 12vw, 72px); }
     h3 { margin-top: 0.2em; }
     .etapas p { grid-column: 2; }
   }
   @media (max-width: 420px) {
     .etapas li, .etapas li:first-child { grid-template-columns: minmax(0, 1fr); padding-left: var(--e5); }
-    .no { grid-row: auto; }
+    .ico { grid-row: auto; }
     .etapas p { grid-column: 1; }
   }
 </style>
