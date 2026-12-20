@@ -2,6 +2,9 @@
 import { defineConfig } from 'astro/config';
 
 export default defineConfig({
+  // Raiz do site. Na Cloudflare ou em domínio próprio fica '/'. O GitHub Pages
+  // publica numa subpasta e informa BASE_PATH=/Acimar na hora do build.
+  base: process.env.BASE_PATH || '/',
   // PREENCHER quando houver domínio: ativa a URL canônica e o sitemap.
   // site: 'https://www.exemplo.com.br',
   build: {
