@@ -16,6 +16,7 @@ export function iniciarMovimento() {
     anel();
     luz();
     previa();
+    luzNosTitulos();
   }
 }
 
@@ -143,4 +144,35 @@ function previa() {
       linha.style.setProperty('--py', `${(e.clientY - r.top).toFixed(0)}px`);
     }, { passive: true });
   });
+}
+
+// Luz nos títulos: perto do cursor, as letras ganham um brilho azul que acompanha o mouse.
+// Cada palavra recebe a posição do cursor relativa a ela (--tx, --ty) e a cor do título (--tc);
+// o gradiente fica só no texto (background-clip) e não muda o tamanho de nada.
+function luzNosTitulos() {
+  const titulos = [...document.querySelectorAll('main .titulo-forte.dividido')];
+  if (!titulos.length) return;
+  let quadro = 0, x = -9999, y = -9999;
+  const ALCANCE = 260;
+  const pintar = () => {
+    quadro = 0;
+    for (const h of titulos) {
+      const r = h.getBoundingClientRect();
+      const perto = y > r.top - ALCANCE && y < r.bottom + ALCANCE && x > r.left - ALCANCE && x < r.right + ALCANCE;
+      if (!perto && !h.hasAttribute('data-brilho')) continue;
+      h.toggleAttribute('data-brilho', perto);
+      if (!h.style.getPropertyValue('--tc')) h.style.setProperty('--tc', getComputedStyle(h).color);
+      for (const w of h.querySelectorAll('.pt-i')) {
+        const b = w.getBoundingClientRect();
+        w.style.setProperty('--tx', perto ? `${(x - b.left).toFixed(0)}px` : '-9999px');
+        w.style.setProperty('--ty', perto ? `${(y - b.top).toFixed(0)}px` : '-9999px');
+      }
+    }
+  };
+  addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    x = e.clientX; y = e.clientY;
+    if (!quadro) quadro = requestAnimationFrame(pintar);
+  }, { passive: true });
+  document.documentElement.addEventListener('pointerleave', () => { x = y = -9999; if (!quadro) quadro = requestAnimationFrame(pintar); });
 }
