@@ -213,6 +213,15 @@ button, input, select, textarea { font: inherit; color: inherit; }
   transition-delay: calc(var(--i) * 70ms);
 }
 .titulo-forte.dividido.entrou .pt-i { transform: none; }
+/* brilho que segue o mouse dentro das letras (movimento.js, luzNosTitulos) */
+.titulo-forte[data-brilho].entrou .pt-i {
+  background-image:
+    radial-gradient(circle 150px at var(--tx, -9999px) var(--ty, -9999px), #6F8CFF 0, rgb(111 140 255 / 0) 100%),
+    linear-gradient(var(--tc), var(--tc));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
 
 /* Círculo do ponteiro (telas com mouse): substitui o cursor padrão */
 html.cursor-proprio, html.cursor-proprio * { cursor: none !important; }
