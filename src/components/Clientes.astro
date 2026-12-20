@@ -6,12 +6,12 @@ const tipos = [
   {
     id: 'industria',
     nome: 'Indústria',
-    texto: 'Câmaras frigoríficas, instalações elétricas e sistemas hidráulicos que sustentam a produção, com intervenções planejadas para reduzir o tempo de parada.',
+    texto: 'Câmaras frigoríficas, instalações elétricas e sistemas hidráulicos que sustentam a produção, com manutenção programada para reduzir o tempo de parada.',
   },
   {
     id: 'comercio',
     nome: 'Comércio',
-    texto: 'Refrigeração e instalações de supermercados, restaurantes e lojas, em que a falha de um equipamento compromete o estoque e o atendimento.',
+    texto: 'Refrigeração e instalações de supermercados, farmácias, restaurantes e lojas, em que a falha de um equipamento compromete o estoque e o atendimento.',
   },
   {
     id: 'residencia',
@@ -21,7 +21,6 @@ const tipos = [
 ];
 ---
 <section class="secao clientes" id="clientes" aria-labelledby="clientes-titulo">
-  <p class="carimbo"><b>02</b> Clientes</p>
   <div class="cab">
     <h2 class="titulo-secao titulo-forte" id="clientes-titulo">O serviço se ajusta à operação do cliente.</h2>
     <p class="pendente">Exemplos ilustrativos; condições de atendimento a confirmar</p>
@@ -30,7 +29,6 @@ const tipos = [
     {tipos.map((tipo, i) => (
       <li data-revelar>
         <div class="figura"><Fachada tipo={tipo.id as any} /></div>
-        <p class="num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</p>
         <h3 class="surge">{tipo.nome}</h3>
         <p class="texto surge">{tipo.texto}</p>
       </li>
@@ -47,7 +45,7 @@ const tipos = [
     justify-content: space-between;
     gap: var(--e4) var(--e7);
   }
-  .titulo-secao { max-width: 16ch; }
+  .titulo-secao { max-width: 26ch; }
   .tipos {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -59,7 +57,7 @@ const tipos = [
     grid-template-rows: auto auto auto 1fr;
     gap: var(--e3);
     padding: clamp(24px, 3vw, 40px) clamp(20px, 2.6vw, 40px) var(--e4);
-    border-right: 1px solid #C2BFB5;
+    border-right: 1px solid #C8C8C4;
   }
   .tipos li:first-child { padding-left: 0; }
   .tipos li:last-child { padding-right: 0; border-right: 0; }
@@ -72,11 +70,10 @@ const tipos = [
     color: var(--grafite);
     /* malha de fundo, como papel milimetrado */
     background:
-      linear-gradient(#D8D5CC 1px, transparent 1px) 0 0 / 100% 16px,
-      linear-gradient(90deg, #D8D5CC 1px, transparent 1px) 0 0 / 16px 100%;
+      linear-gradient(#DADAD6 1px, transparent 1px) 0 0 / 100% 16px,
+      linear-gradient(90deg, #DADAD6 1px, transparent 1px) 0 0 / 16px 100%;
   }
   .figura :global(.fachada) { width: 100%; height: 100%; }
-  .num { font: 500 13px var(--mono); color: var(--cobre); letter-spacing: 0.08em; }
   h3 { font-size: clamp(26px, 2.4vw, 40px); font-stretch: 116%; }
   .texto { color: var(--medio); max-width: 42ch; }
   .texto.surge { transition-delay: 0.12s; }
@@ -88,7 +85,7 @@ const tipos = [
     .tipos li:last-child {
       padding: var(--e6) 0;
       border-right: 0;
-      border-bottom: 1px solid #C2BFB5;
+      border-bottom: 1px solid #C8C8C4;
     }
     .tipos li:last-child { border-bottom: 0; padding-bottom: 0; }
     .figura { max-width: 420px; }

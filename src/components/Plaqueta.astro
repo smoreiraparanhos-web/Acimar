@@ -23,7 +23,6 @@ const linhas = [
 
   <div class="conteudo">
     <div class="texto">
-      <p class="carimbo"><b>03</b> Identificação</p>
       <h2 class="titulo-secao titulo-forte" id="identificacao-titulo">Uma empresa, quatro frentes técnicas.</h2>
       <p class="intro">Refrigeração, elétrica, hidráulica e obras atendidas pela mesma empresa, em indústrias, comércios e residências.</p>
       <div class="botoes">
@@ -54,6 +53,7 @@ const linhas = [
 </section>
 
 <style>
+  h2.titulo-secao.titulo-forte { font-size: min(clamp(26px, 2.9vw, 42px), 7vw); }
   .identificacao {
     position: relative;
     overflow: hidden;
@@ -71,7 +71,7 @@ const linhas = [
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: linear-gradient(90deg, rgb(22 25 28 / 0.92) 25%, rgb(22 25 28 / 0.55));
+    background: linear-gradient(90deg, rgb(10 10 11 / 0.92) 25%, rgb(10 10 11 / 0.55));
   }
 
   .conteudo {

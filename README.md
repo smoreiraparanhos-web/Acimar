@@ -32,7 +32,7 @@ src/
   data/         dados da empresa e das áreas de atuação
   desenhos/     SVGs da abertura (gerados)
   layouts/      estrutura comum: cabeçalho, rodapé e metadados
-  scripts/      menu, montagem da abertura, curva P-F e formulário
+  scripts/      menu, abertura em 3D, módulo Raio-X, curva P-F, corte do Diagnóstico e formulário
   styles/       tokens de cor, tipografia e classes compartilhadas
 ferramentas/    geração dos desenhos e hash da CSP
 public/         favicon, robots.txt e _headers
@@ -42,7 +42,7 @@ Os dados da empresa ficam em `src/data/empresa.js`. Um campo `null` aparece no s
 
 ## Pendências
 
-- CNPJ, horário de atendimento e ano de início da atividade (`src/data/empresa.js`).
+- Horário e área de atendimento e ano de início da atividade (`src/data/empresa.js`). O CNPJ já está no arquivo.
 - Número oficial do WhatsApp. Na prévia, o número de teste `5500000000000` não chega a ninguém.
 - Fotografias e descrições dos trabalhos executados (seção Trabalhos).
 - Técnicas e instrumentos de inspeção usados na manutenção preditiva.

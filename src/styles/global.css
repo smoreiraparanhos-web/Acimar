@@ -28,18 +28,23 @@
 /* ---------- Variáveis ---------- */
 :root {
   /* cores */
-  --papel: #F1F0EB;
-  --papel-2: #E6E4DD;
-  --grafite: #16191C;
-  --grafite-2: #22272B;
-  --medio: #5E6469;
-  --linha: #CFCDC4;
-  --linha-escura: #3A4146;
-  --cobre: #A84A16;
-  --cobre-claro: #D9773A;
-  --azul: #1F4E79;
-  --frio: #2E6E9E;
-  --texto-escuro: #B9BDBF;
+  /* Raio-X: quase preto, branco frio e um único azul elétrico. Os nomes
+     --cobre e --azul ficaram dos primeiros estudos e hoje guardam o acento
+     neutro (tinta no claro, branco no escuro). O azul é --sinal e só marca
+     o que está energizado: camada ativa, estados e faixas de aviso. */
+  --papel: #E9ECF1;
+  --papel-2: #DDE1E8;
+  --grafite: #07080B;
+  --grafite-2: #12141A;
+  --medio: #565B66;
+  --linha: #C9CED8;
+  --linha-escura: #272B34;
+  --sinal: #2F5BFF;
+  --cobre: #0A0A0B;
+  --cobre-claro: #F4F4F2;
+  --azul: #0A0A0B;
+  --frio: #8C8F93;
+  --texto-escuro: #B4B6B9;
 
   /* tipografia */
   --sans: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -90,7 +95,7 @@ img, svg { display: block; max-width: 100%; }
 a { color: inherit; }
 button, input, select, textarea { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--cobre); outline-offset: 3px; }
-::selection { background: var(--cobre); color: #fff; }
+::selection { background: var(--sinal); color: #fff; }
 
 .so-leitor {
   position: absolute !important;
@@ -110,7 +115,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
   border-top-color: var(--grafite);
   --linha: var(--linha-escura);
   --medio: var(--texto-escuro);
+  --cobre: var(--papel);
 }
+.secao-escura ::selection { background: var(--papel); color: var(--grafite); }
 .secao-escura :focus-visible { outline-color: var(--cobre-claro); }
 
 /* Carimbo: número e nome da seção, como no selo de uma prancha. */
@@ -149,10 +156,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
   min-height: 48px;
   padding: 0 var(--e5);
   border: 0;
-  /* chapa de cobre: leve degradê vertical e filete de luz na borda superior */
-  background: linear-gradient(180deg, #B4561B, #8E3D11);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22), inset 0 -2px 0 rgb(0 0 0 / 0.18);
-  color: #fff;
+  background: var(--grafite);
+  color: var(--papel);
   font-weight: 700;
   font-size: 16px;
   font-stretch: 108%;
@@ -161,9 +166,13 @@ button, input, select, textarea { font: inherit; color: inherit; }
   cursor: pointer;
   /* canto chanfrado, como a quina de uma chapa cortada */
   clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%);
-  transition: background-color 0.2s;
+  transition: background-color 0.2s, translate 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+  translate: var(--tx, 0px) var(--ty, 0px);
 }
-.btn:hover { background: linear-gradient(180deg, #9E4A16, #7A340E); }
+.btn:hover { background: var(--sinal); color: #fff; }
+.secao-escura .btn, .btn.btn-claro { background: var(--papel); color: var(--grafite); }
+.secao-escura .btn:hover, .btn.btn-claro:hover { background: var(--sinal); color: #fff; }
+.secao-escura .btn.btn-linha { background: none; color: var(--papel); }
 .btn:focus-visible { outline-offset: 4px; clip-path: none; }
 .btn-linha {
   background: none;
@@ -182,11 +191,49 @@ button, input, select, textarea { font: inherit; color: inherit; }
   line-height: 0.94;
   letter-spacing: -0.01em;
   text-transform: uppercase;
-  text-shadow: 0.055em 0.055em 0 var(--cobre);
 }
 /* Títulos de seção em caixa alta: o limite em vw garante que a palavra mais
    longa ("especialidades", 11,4 em) caiba na largura útil da tela. */
 .titulo-secao.titulo-forte { font-size: min(clamp(32px, 4.6vw, 68px), 7.6vw); max-width: 20ch; }
+
+/* Títulos divididos por palavra (src/scripts/movimento.js): cada palavra sobe de
+   dentro de uma máscara. As margens negativas deixam os acentos da caixa alta
+   (Ç, Ã, À) fora do corte. */
+.titulo-forte.dividido .pt {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding: 0.14em 0.04em 0.06em;
+  margin: -0.14em -0.04em -0.06em;
+}
+.titulo-forte.dividido .pt-i {
+  display: inline-block;
+  transform: translateY(112%);
+  transition: transform 0.9s cubic-bezier(0.2, 0.8, 0.1, 1);
+  transition-delay: calc(var(--i) * 70ms);
+}
+.titulo-forte.dividido.entrou .pt-i { transform: none; }
+
+/* Anel do ponteiro (telas com mouse) */
+.anel {
+  position: fixed;
+  z-index: 200;
+  top: 0;
+  left: 0;
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  border: 1.5px solid #fff;
+  border-radius: 50%;
+  pointer-events: none;
+  mix-blend-mode: difference;
+  opacity: 0;
+  transform: translate(var(--x, -100px), var(--y, -100px)) scale(0.5);
+  transition: opacity 0.25s, width 0.3s, height 0.3s, margin 0.3s, background-color 0.3s;
+}
+.anel.on { opacity: 1; transform: translate(var(--x, -100px), var(--y, -100px)) scale(1); }
+.anel.sobre { width: 58px; height: 58px; margin: -29px 0 0 -29px; border-width: 2px; }
+.anel.press { width: 22px; height: 22px; margin: -11px 0 0 -11px; }
 
 /* Etiqueta: rótulo curto em fita de cobre ou em contorno */
 .etiquetas { display: flex; flex-wrap: wrap; gap: var(--e2); }
@@ -196,18 +243,20 @@ button, input, select, textarea { font: inherit; color: inherit; }
   min-height: 28px;
   padding: 0 10px;
   background: var(--cobre);
-  color: #fff;
+  color: var(--papel);
   font: 500 12px/1 var(--mono);
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
+.secao-escura .etiqueta { color: var(--grafite); }
 .etiqueta-linha { background: none; color: inherit; box-shadow: inset 0 0 0 1px currentColor; }
 
-/* Faixa zebrada de sinalização de obra, usada como divisória entre blocos */
+/* Faixa zebrada de sinalização, usada como divisória entre blocos */
 .zebra {
   height: 14px;
-  background: repeating-linear-gradient(-45deg, var(--cobre-claro) 0 12px, var(--grafite) 12px 24px);
+  background: repeating-linear-gradient(-45deg, var(--sinal) 0 12px, var(--grafite) 12px 24px);
 }
+
 
 /* ---------- Pendência: dado ainda não confirmado pela empresa ---------- */
 .pendente {

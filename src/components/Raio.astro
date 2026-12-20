@@ -1,0 +1,195 @@
+---
+/**
+ * Abertura: um módulo técnico em 3D que se abre em camadas. O palco fica fixo
+ * enquanto a página rola; cada trecho da rolagem acende uma camada, e as
+ * chaves na base levam direto a cada uma. As camadas são as especialidades da
+ * empresa (dados em src/data/empresa.js), e o painel mostra o texto de cada uma.
+ * A cena é src/scripts/cena.js e o controle é src/scripts/raio.js.
+ * Sem JavaScript, ou sem WebGL, a seção vira uma capa estática com as quatro
+ * áreas listadas. Com movimento reduzido, o 3D aparece parado.
+ */
+import { empresa, areas } from '../data/empresa.js';
+
+const linhas = ['Acimar', 'Marins'];
+const chaves = [{ id: 'geral', nome: 'Visão geral' }, ...areas.map((a) => ({ id: a.id, nome: a.nome }))];
+const complemento: Record<string, string> = {
+  refrigeracao: 'de refrigeração',
+  eletrica: 'de elétrica',
+  hidraulica: 'de hidráulica',
+  obras: 'de obras',
+};
+---
+<section class="raio secao-escura" id="inicio" aria-labelledby="raio-titulo" data-raio>
+  <div class="trilho" data-trilho>
+    <div class="palco" data-palco>
+      <canvas data-canvas aria-hidden="true"></canvas>
+      <p class="so-leitor">Ilustração interativa de um módulo técnico em quatro camadas: obras e estruturas, refrigeração, elétrica e hidráulica. Use as chaves ou role a página para acender cada camada.</p>
+
+      <h1 id="raio-titulo">
+        <span class="so-leitor">{empresa.nome}</span>
+        <span class="nome" aria-hidden="true">
+          {linhas.map((l) => <span class="linha">{l}</span>)}
+        </span>
+      </h1>
+
+      <div class="painel" aria-live="polite">
+        <div class="estagio ativo" data-estagio="0">
+          <p class="oferta">Refrigeração, elétrica, hidráulica e obras para indústrias, comércios e residências.</p>
+          <div class="botoes">
+            <a class="btn" href="#orcamento">Pedir orçamento</a>
+            <a class="btn btn-linha" href="#especialidades">Ver especialidades</a>
+          </div>
+        </div>
+        {areas.map((area, i) => (
+          <div class="estagio" data-estagio={i + 1}>
+            <p class="camada">Camada {i + 1} de {areas.length}</p>
+            <p class="area-nome">{area.nome}</p>
+            <ul class="lista">
+              {area.especialidades.map((e) => <li>{e}</li>)}
+            </ul>
+            <a class="btn" href="#orcamento" data-area={area.nome}>Pedir orçamento {complemento[area.id]}</a>
+          </div>
+        ))}
+      </div>
+
+      <div class="chaves" role="group" aria-label="Camadas do módulo">
+        {chaves.map((c, i) => (
+          <button type="button" class="chave" data-chave={i} aria-pressed={i === 0 ? 'true' : 'false'}>
+            <span class="rotulo">{c.nome}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .raio { position: relative; background: var(--grafite); color: var(--papel); border-top: 0; padding: 0; }
+  .trilho {
+    /* cada camada ganha 70% da altura da tela de rolagem */
+    --passo: 70svh;
+    position: relative;
+    height: calc(100svh - var(--cab) + 4 * var(--passo));
+  }
+  .palco {
+    position: sticky;
+    top: var(--cab);
+    height: calc(100vh - var(--cab));
+    height: calc(100svh - var(--cab));
+    overflow: hidden;
+    background:
+      radial-gradient(60vmax 44vmax at 68% 46%, rgb(47 91 255 / 0.13), transparent 70%),
+      var(--grafite);
+  }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+  /* ---------- Nome ---------- */
+  h1 {
+    position: absolute;
+    z-index: 2;
+    top: clamp(14px, 2.4vw, 36px);
+    left: var(--lado);
+    pointer-events: none;
+    transform-origin: 0 0;
+    transition: transform 0.9s cubic-bezier(0.6, 0, 0.2, 1);
+  }
+  .nome { display: block; font-size: min(12.6vw, 22svh); }
+  .linha {
+    display: block;
+    font-weight: 900;
+    font-stretch: 125%;
+    line-height: 0.84;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  /* depois da visão geral, o nome vira a assinatura do canto */
+  :global(.raio[data-estado]:not([data-estado="0"])) h1 { transform: scale(0.26); }
+
+  /* ---------- Painel ---------- */
+  .painel {
+    position: absolute;
+    z-index: 3;
+    left: var(--lado);
+    bottom: clamp(16px, 3vw, 40px);
+    width: min(440px, calc(100% - 2 * var(--lado)));
+  }
+  :global(html.js) .estagio { display: none; }
+  :global(html.js) .estagio.ativo { display: block; animation: surgir 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  .estagio + .estagio { margin-top: var(--e7); }
+  :global(html.js) .estagio + .estagio { margin-top: 0; }
+  .oferta { font-size: clamp(18px, 0.7vw + 15px, 24px); line-height: 1.4; max-width: 30ch; }
+  .estagio .botoes { margin-top: var(--e5); }
+  .camada { font-size: 14px; line-height: 1.3; color: var(--texto-escuro); }
+  .area-nome {
+    margin: 6px 0 14px;
+    font-size: clamp(30px, 3.4vw, 54px);
+    font-weight: 900;
+    font-stretch: 118%;
+    line-height: 1;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+  }
+  .lista { display: grid; gap: 4px; margin-bottom: var(--e5); font-size: clamp(16px, 0.3vw + 15px, 18px); color: var(--texto-escuro); }
+  .lista li { display: grid; grid-template-columns: 14px minmax(0, 1fr); gap: 10px; }
+  .lista li::before { content: ""; height: 2px; margin-top: 0.7em; background: var(--sinal); }
+
+  /* ---------- Chaves ---------- */
+  .chaves {
+    position: absolute;
+    z-index: 3;
+    right: var(--lado);
+    bottom: clamp(16px, 3vw, 40px);
+    display: flex;
+    border: 1px solid var(--linha-escura);
+    background: rgb(7 8 11 / 0.72);
+  }
+  .chave {
+    display: grid;
+    align-content: center;
+    min-width: 112px;
+    min-height: 48px;
+    padding: 9px 16px;
+    border: 0;
+    border-left: 1px solid var(--linha-escura);
+    background: none;
+    color: var(--papel);
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.2s, color 0.2s;
+  }
+  .chave:first-child { border-left: 0; }
+  .chave:hover { background: var(--grafite-2); }
+  .chave[aria-pressed="true"] { background: var(--sinal); color: #fff; }
+  .rotulo { font-size: 14px; font-weight: 700; line-height: 1.2; }
+
+  @keyframes surgir { from { opacity: 0; transform: translateY(12px); } }
+  @media (prefers-reduced-motion: reduce) {
+    h1, .chave { transition: none; }
+    :global(html.js) .estagio.ativo { animation: none; }
+  }
+
+  /* ---------- Sem JavaScript ou sem WebGL ---------- */
+  :global(html:not(.js)) .trilho { height: auto; }
+  :global(html:not(.js)) .palco { position: relative; top: 0; height: auto; display: grid; gap: var(--e6); padding: var(--e8) var(--lado); }
+  :global(html:not(.js)) h1, :global(html:not(.js)) .painel { position: static; width: auto; }
+  :global(html:not(.js)) canvas, :global(html:not(.js)) .chaves { display: none; }
+  :global(.raio.sem-3d) canvas { display: none; }
+  /* sem 3D o nome fica grande, ocupando o lugar da cena */
+  :global(.raio.sem-3d[data-estado]:not([data-estado="0"])) h1 { transform: none; }
+
+  /* ---------- Telas estreitas ---------- */
+  @media (max-width: 900px) {
+    .nome { font-size: min(17vw, 20svh); }
+    .painel { bottom: calc(60px + var(--e4)); width: calc(100% - 2 * var(--lado)); }
+    .chaves { left: 0; right: 0; bottom: 0; overflow-x: auto; scroll-snap-type: x proximity; border-inline: 0; border-bottom: 0; }
+    .chave { flex: none; min-width: 104px; scroll-snap-align: start; }
+    .area-nome { font-size: clamp(28px, 9vw, 40px); margin-bottom: 8px; }
+    .lista { margin-bottom: var(--e4); font-size: 15px; }
+    .oferta { font-size: 17px; }
+    .estagio .botoes { margin-top: var(--e4); }
+  }
+  @media (max-width: 420px) {
+    .estagio .btn-linha { display: none; }
+  }
+</style>

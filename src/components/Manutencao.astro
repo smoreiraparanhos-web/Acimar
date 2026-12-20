@@ -27,7 +27,6 @@ const pilares = [
 const inicial = 'preditiva';
 ---
 <section class="secao secao-escura" id="manutencao" aria-labelledby="manutencao-titulo" data-pilares>
-  <p class="carimbo"><b>04</b> Manutenção</p>
   <div class="grade">
     <div class="cab">
       <h2 class="titulo-secao titulo-forte" id="manutencao-titulo">Antes que a máquina pare.</h2>
@@ -36,30 +35,30 @@ const inicial = 'preditiva';
 
     <figure class="curva" data-curva>
       <svg viewBox="0 0 640 380" role="img" aria-labelledby="curva-legenda">
-        <g class="grade-fundo" stroke="#2A3035" stroke-width="1">
+        <g class="grade-fundo" stroke="#232527" stroke-width="1">
           <path d="M60 90H610M60 160H610M60 230H610M160 30V320M260 30V320M360 30V320M460 30V320" />
         </g>
         <g data-zona="preventiva" class="zona">
-          <path d="M140 46V320M240 50V320M340 64V320" stroke="#D9773A" stroke-width="1.5" stroke-dasharray="5 5" />
-          <text x="140" y="340" text-anchor="middle" fill="#D9773A">revisão</text>
-          <text x="240" y="340" text-anchor="middle" fill="#D9773A">revisão</text>
-          <text x="340" y="340" text-anchor="middle" fill="#D9773A">revisão</text>
+          <path d="M140 46V320M240 50V320M340 64V320" stroke="#F4F4F2" stroke-width="1.5" stroke-dasharray="5 5" />
+          <text x="140" y="340" text-anchor="middle" fill="#F4F4F2">revisão</text>
+          <text x="240" y="340" text-anchor="middle" fill="#F4F4F2">revisão</text>
+          <text x="340" y="340" text-anchor="middle" fill="#F4F4F2">revisão</text>
         </g>
         <g data-zona="preditiva" class="zona">
-          <path d="M360 72C420 92 470 150 520 290V320H360Z" fill="#2E6E9E" fill-opacity="0.6" />
+          <path d="M360 72C420 92 470 150 520 290V320H360Z" fill="#8C8F93" fill-opacity="0.35" />
           <text x="372" y="262" fill="#F1F0EB">sinais de</text><text x="372" y="282" fill="#F1F0EB" class="l2">desgaste</text>
         </g>
         <g data-zona="corretiva" class="zona">
-          <rect x="520" y="40" width="90" height="280" fill="#A84A16" fill-opacity="0.55" />
+          <rect x="520" y="40" width="90" height="280" fill="#F4F4F2" fill-opacity="0.22" />
           <text x="565" y="62" text-anchor="middle" fill="#F1F0EB">parada</text>
         </g>
         <path d="M60 30V320H610" fill="none" stroke="#B9BDBF" stroke-width="1.5" />
         <text x="44" y="175" text-anchor="middle" fill="#B9BDBF" transform="rotate(-90 44 175)">condição</text>
         <text x="604" y="366" text-anchor="end" fill="#B9BDBF">tempo</text>
         <path d="M60 60C200 60 300 62 360 72C420 92 470 150 520 290L530 320" fill="none" stroke="#F1F0EB" stroke-width="2.5" />
-        <circle cx="360" cy="72" r="6" fill="#16191C" stroke="#F1F0EB" stroke-width="2" />
+        <circle cx="360" cy="72" r="6" fill="#0A0A0B" stroke="#F1F0EB" stroke-width="2" />
         <text x="360" y="54" text-anchor="middle" fill="#F1F0EB" class="ponto">P</text>
-        <circle cx="520" cy="290" r="6" fill="#16191C" stroke="#F1F0EB" stroke-width="2" />
+        <circle cx="520" cy="290" r="6" fill="#0A0A0B" stroke="#F1F0EB" stroke-width="2" />
         <text x="500" y="294" text-anchor="end" fill="#F1F0EB" class="ponto">F</text>
       </svg>
       <figcaption id="curva-legenda">Curva P-F. P: momento em que o desgaste se torna detectável. F: falha funcional do equipamento.</figcaption>

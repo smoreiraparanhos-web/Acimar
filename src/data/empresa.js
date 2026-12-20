@@ -7,7 +7,8 @@ export const empresa = {
   previa: true,
   // Número de teste (DDD 00 não existe): nenhuma mensagem chega a uma pessoa real.
   whatsapp: '5500000000000',
-  cnpj: null,
+  cnpj: '52.889.336/0001-50', // cadastro público do MEI (Receita Federal), conferido pelo Samuel
+  local: 'Eldorado do Sul, RS', // cidade do cadastro do MEI; o raio de atendimento é o campo abaixo
   atendimento: null, // cidades e raio de atendimento
   inicio: null, // ano de início das atividades
 };

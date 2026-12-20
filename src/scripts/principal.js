@@ -1,15 +1,19 @@
 // Ponto de entrada: cada módulo procura o próprio elemento e só age se ele existir.
 import { iniciarMenu } from './menu.js';
-import { iniciarMontagem } from './montagem.js';
+import { iniciarRaio } from './raio.js';
+import { iniciarMovimento } from './movimento.js';
 import { iniciarPilares } from './pilares.js';
 import { iniciarOrcamento } from './orcamento.js';
 import { iniciarRevelar } from './revelar.js';
+import { iniciarDiagnostico } from './diagnostico.js';
 
 iniciarMenu();
-iniciarMontagem();
+iniciarRaio();
+iniciarMovimento();
 iniciarPilares();
 iniciarOrcamento();
 iniciarRevelar();
+iniciarDiagnostico();
 
 // Confirma ao script do <head> que os módulos foram executados.
 document.documentElement.setAttribute('data-modulos', '');
