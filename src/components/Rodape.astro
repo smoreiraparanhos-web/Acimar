@@ -1,7 +1,7 @@
 ---
 /**
  * Rodapé no formato do selo de uma prancha técnica. Campos sem dado
- * confirmado aparecem como "A confirmar" (ver src/data/empresa.js).
+ * confirmado ficam de fora (ver src/data/empresa.js).
  */
 import Marca from './Marca.astro';
 import { empresa, areas } from '../data/empresa.js';
@@ -21,10 +21,10 @@ const campos = [
     </div>
 
     <dl class="selo-dados">
-      {campos.map(({ rotulo, valor }) => (
+      {campos.filter((c) => c.valor).map(({ rotulo, valor }) => (
         <div>
           <dt>{rotulo}</dt>
-          <dd>{valor ?? <span class="pendente">A confirmar</span>}</dd>
+          <dd>{valor}</dd>
         </div>
       ))}
     </dl>

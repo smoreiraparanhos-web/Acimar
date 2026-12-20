@@ -1,9 +1,7 @@
 ---
 /**
- * Registros de trabalhos executados. Até a empresa enviar as fotografias,
- * cada quadro mostra a hachura de reserva com o desenho da área.
- * Para publicar um trabalho real: troque o quadro pela foto e acrescente
- * local e ano à legenda.
+ * Serviços executados. Enquanto não há fotografias, cada quadro mostra o desenho da área.
+ * Para publicar um trabalho real: troque o quadro pela foto e acrescente local e ano à legenda.
  */
 import { areas } from '../data/empresa.js';
 import Area from './desenhos/Area.astro';
@@ -21,9 +19,8 @@ const registros = [
   <div class="cab">
     <div>
       <h2 class="titulo-secao titulo-forte" id="trabalhos-titulo">Trabalhos executados.</h2>
-      <p class="intro">Cada registro apresenta o serviço, o local e a solução aplicada.</p>
+      <p class="intro">Os serviços que a empresa executa, das instalações às estruturas.</p>
     </div>
-    <p class="pendente">Fotografias e descrições a fornecer pela empresa</p>
   </div>
 
   <ol class="registros">
@@ -31,7 +28,6 @@ const registros = [
       <li class={`registro r${i + 1}`} data-revelar>
         <figure>
           <div class="quadro" aria-hidden="true" data-luz>
-            <span class="quadro-nota">Foto a fornecer</span>
             <div class="quadro-desenho"><Area nome={r.desenho as any} /></div>
           </div>
           <figcaption>

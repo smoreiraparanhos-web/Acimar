@@ -238,6 +238,13 @@ export function criarCena(canvas, { estatico = false } = {}) {
   refrigeracao(camadas.refrigeracao);
   Object.values(camadas).forEach((c) => raiz.add(c.grupo));
 
+  // faixa de luz que sobe pelo módulo de tempos em tempos (só na visão geral)
+  const varredura = new THREE.Line(
+    new THREE.BufferGeometry().setFromPoints([v(-5.4, 0, -3.4), v(5.4, 0, -3.4), v(5.4, 0, 3.4), v(-5.4, 0, 3.4), v(-5.4, 0, -3.4)]),
+    new THREE.LineBasicMaterial({ color: AZUL_CLARO, transparent: true, opacity: 0, depthTest: false, blending: THREE.AdditiveBlending }),
+  );
+  raiz.add(varredura);
+
   // chão: uma grade quase invisível que dá escala ao conjunto
   const chao = new THREE.GridHelper(26, 26, 0x1b2130, 0x121722);
   chao.position.y = -2.35;
@@ -253,6 +260,7 @@ export function criarCena(canvas, { estatico = false } = {}) {
   let guinada = -0.45;
   let fator = 1;
   let destaque = null; // camada realçada pelo ponteiro na visão geral
+  let intro = estatico ? 1 : 0; // 0 a 1: as camadas entram abertas e se encaixam
   let largura = 1;
   let altura = 1;
   const tmp = new THREE.Vector3();
@@ -285,17 +293,29 @@ export function criarCena(canvas, { estatico = false } = {}) {
     ponteiro.sx += (ponteiro.x - ponteiro.sx) * (estatico ? 1 : Math.min(1, dt * 4));
     ponteiro.sy += (ponteiro.y - ponteiro.sy) * (estatico ? 1 : Math.min(1, dt * 4));
     if (!estatico && estado === 0) guinada += dt * 0.06;
-    raiz.rotation.y = guinada + ponteiro.sx * 0.32;
+    if (intro < 1) intro = Math.min(1, intro + dt / 2.6);
+    const entrada = 1 - Math.pow(1 - intro, 3); // desacelera ao chegar
+    const resto = 1 - entrada;
+    raiz.rotation.y = guinada + ponteiro.sx * 0.32 + resto * 1.1;
     raiz.rotation.x = ponteiro.sy * 0.1;
 
     const af = Math.max(0, fator - 1);
-    camera.position.copy(posAtual).sub(alvoAtual).multiplyScalar(1 + af).add(alvoAtual);
+    camera.position.copy(posAtual).sub(alvoAtual).multiplyScalar(1 + af + resto * 0.7).add(alvoAtual);
     camera.lookAt(alvoAtual);
+
+    // a faixa de luz: uma passada de 2,6 s a cada 8 s, só com o módulo à vista inteiro
+    const fase = estatico || estado !== 0 ? 9 : (tempo % 8) / 2.6;
+    if (fase < 1) {
+      varredura.position.y = -2.2 + fase * 7.2;
+      varredura.material.opacity = Math.sin(Math.PI * fase) * 0.5 * entrada;
+    } else {
+      varredura.material.opacity = 0;
+    }
 
     for (const [nome, c] of Object.entries(camadas)) {
       const meta = estado === 0 && destaque ? (nome === destaque ? 1 : 0.16) : c.alvo;
       c.e += (meta - c.e) * (estatico ? 1 : 1 - Math.pow(0.002, dt));
-      c.grupo.position.y = ABERTURA[nome] * abertura;
+      c.grupo.position.y = ABERTURA[nome] * (abertura + resto * 2.4);
       for (const m of c.mats) {
         m.color.lerpColors(m.userData.apagado, m.userData.ativo, c.e);
         m.opacity = (0.16 + 0.84 * c.e) * m.userData.op;

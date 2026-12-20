@@ -9,18 +9,21 @@ const pilares = [
     id: 'preventiva',
     nome: 'Preventiva',
     resumo: 'Revisões em datas programadas',
+    indicada: 'Instalações e equipamentos que não podem parar, como câmaras frigoríficas, quadros elétricos e bombas.',
     texto: 'Revisões em datas programadas, mesmo quando o equipamento funciona bem. Reduzem a probabilidade de falha e prolongam a vida útil de instalações e máquinas.',
   },
   {
     id: 'preditiva',
     nome: 'Preditiva',
     resumo: 'Intervenção guiada pela condição',
+    indicada: 'Itens que dão sinais antes de falhar, como motores, compressores e conexões elétricas.',
     texto: 'Acompanhamento da condição do equipamento para identificar os primeiros sinais de desgaste, como aquecimento, ruído ou consumo anormais, e intervir no intervalo entre o ponto P e a falha, antes que a operação pare.',
   },
   {
     id: 'corretiva',
     nome: 'Corretiva',
     resumo: 'Reparo após a falha',
+    indicada: 'Falhas já ocorridas e itens cuja parada não compromete a operação.',
     texto: 'Intervenção após a falha: identificar a causa, corrigir o defeito e restabelecer o funcionamento. É a mais conhecida e a mais cara quando a parada interrompe a operação.',
   },
 ];
@@ -84,16 +87,18 @@ const inicial = 'preditiva';
         <div class="painel" id={`painel-${p.id}`} role="tabpanel" aria-labelledby={`aba-${p.id}`} data-painel={p.id}>
           <h3><span class="painel-nome">{p.nome}</span> <span class="painel-resumo">{p.resumo}</span></h3>
           <p>{p.texto}</p>
+          <p class="indicada"><span>Indicada para</span> {p.indicada}</p>
         </div>
       ))}
 
-      <p class="pendente nota">Técnicas e instrumentos de inspeção a confirmar com a empresa</p>
     </div>
 
   </div>
 </section>
 
 <style>
+  .indicada { margin-top: var(--e4); padding-top: var(--e3); border-top: 1px solid var(--linha); font-size: 15px; line-height: 1.5; color: var(--medio); }
+  .indicada span { display: block; margin-bottom: 2px; font: 500 12px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--papel); }
   .grade {
     display: grid;
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);

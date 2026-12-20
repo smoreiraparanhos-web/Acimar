@@ -1,11 +1,11 @@
-// Dados da empresa em um só lugar. Tudo o que está como null aparece no site
-// como "A confirmar" até a conversa com o Acimar (21/12).
+// Dados da empresa em um só lugar. O que está como null fica fora da página até
+// ser confirmado com o Acimar (por exemplo, atendimento e início das atividades).
 
 export const empresa = {
   nome: 'Acimar Marins',
-  // Enquanto for true: faixa de prévia no topo e noindex em todas as páginas.
+  // Enquanto for true, a página não é indexada pelos buscadores. Mude para false ao publicar em domínio próprio.
   previa: true,
-  // Número de teste (DDD 00 não existe): nenhuma mensagem chega a uma pessoa real.
+  // TROCAR pelo WhatsApp real (formato 55 + DDD + número). Este é um número de teste: nenhuma mensagem chega a uma pessoa.
   whatsapp: '5500000000000',
   cnpj: '52.889.336/0001-50', // cadastro público do MEI (Receita Federal), conferido pelo Samuel
   local: 'Eldorado do Sul, RS', // cidade do cadastro do MEI; o raio de atendimento é o campo abaixo
@@ -26,24 +26,28 @@ export const linkWhatsApp = (texto = '') =>
 export const areas = [
   {
     id: 'refrigeracao',
+    descricao: 'Instalação, manutenção e montagem de sistemas de refrigeração para comércio e indústria, da câmara frigorífica à unidade condensadora.',
     nome: 'Refrigeração',
     icone: 'frio',
     especialidades: ['Refrigeração comercial', 'Refrigeração industrial', 'Montagem de câmaras frigoríficas'],
   },
   {
     id: 'eletrica',
+    descricao: 'Instalações e manutenção elétrica, do quadro de distribuição aos circuitos de força e de iluminação.',
     nome: 'Elétrica',
     icone: 'disjuntor',
     especialidades: ['Instalações elétricas', 'Manutenção elétrica'],
   },
   {
     id: 'hidraulica',
+    descricao: 'Instalação e manutenção de reservatórios, tubulações, registros e pontos de consumo.',
     nome: 'Hidráulica',
     icone: 'registro',
     especialidades: ['Instalação e manutenção de sistemas hidráulicos'],
   },
   {
     id: 'obras',
+    descricao: 'Reformas, construção e serralheria: a estrutura que sustenta cada instalação.',
     nome: 'Obras e estruturas',
     icone: 'perfil',
     especialidades: ['Reformas', 'Construção', 'Serralheria'],

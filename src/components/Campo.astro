@@ -1,19 +1,21 @@
 ---
 /**
- * "Em campo": espaço para as fotografias da equipe, dos equipamentos de proteção
- * e das ferramentas em uso, que a empresa vai fornecer.
- * Para publicar uma foto, salve o arquivo em src/assets/fotos/ com o nome do
- * quadro (campo-equipe, campo-epi, campo-instrumentos); o build gera os
- * tamanhos e a marcação de reserva some sozinha (ver Foto.astro).
- * A lista de EPIs é um exemplo ilustrativo até a empresa confirmar a sua.
+ * "Em campo": a equipe, os equipamentos de proteção e as ferramentas em uso.
+ * Cada quadro de foto só aparece quando o arquivo existe: salve a foto em
+ * src/assets/fotos/ com o nome do quadro (campo-equipe, campo-epi,
+ * campo-instrumentos) e o build gera os tamanhos e inclui o quadro sozinho.
+ * Sem nenhuma foto, a seção mostra apenas o texto e a lista de proteção.
  */
 import Foto from './Foto.astro';
 
-const quadros = [
-  { nome: 'campo-equipe', titulo: 'Equipe em atendimento', classe: 'q1', sizes: '(max-width: 900px) 100vw, 58vw' },
-  { nome: 'campo-epi', titulo: 'Equipamentos de proteção em uso', classe: 'q2', sizes: '(max-width: 900px) 100vw, 38vw' },
-  { nome: 'campo-instrumentos', titulo: 'Ferramentas e instrumentos', classe: 'q3', sizes: '(max-width: 900px) 100vw, 38vw' },
+const arquivos = Object.keys(import.meta.glob('../assets/fotos/campo-*.{jpg,jpeg,png,webp,avif}'));
+const existe = (nome: string) => arquivos.some((c) => c.split('/').pop()!.replace(/\.[^.]+$/, '') === nome);
+const todos = [
+  { nome: 'campo-equipe', titulo: 'Equipe em atendimento' },
+  { nome: 'campo-epi', titulo: 'Equipamentos de proteção em uso' },
+  { nome: 'campo-instrumentos', titulo: 'Ferramentas e instrumentos' },
 ];
+const quadros = todos.filter((q) => existe(q.nome)).map((q, i) => ({ ...q, classe: `q${i + 1}`, sizes: i === 0 ? '(max-width: 900px) 100vw, 58vw' : '(max-width: 900px) 100vw, 38vw' }));
 const epis = ['Capacete', 'Luvas isolantes', 'Óculos de proteção', 'Protetor auricular', 'Calçado de segurança', 'Cinto de segurança'];
 ---
 <section class="secao campo" id="campo" aria-labelledby="campo-titulo">
@@ -22,24 +24,22 @@ const epis = ['Capacete', 'Luvas isolantes', 'Óculos de proteção', 'Protetor 
       <h2 class="titulo-secao titulo-forte" id="campo-titulo">Em campo.</h2>
       <p class="intro">O serviço no local: a equipe, as ferramentas e a proteção que cada atividade exige.</p>
     </div>
-    <p class="pendente">Fotografias a fornecer pela empresa</p>
   </div>
 
-  <div class="quadros">
-    {quadros.map((q) => (
-      <figure class={`moldura ${q.classe}`} data-revelar data-luz>
-        <Foto nome={q.nome} sizes={q.sizes} class="chapa" />
-        <span class="marcas" aria-hidden="true"></span>
-        <span class="alvo" aria-hidden="true"></span>
-        <span class="nota" aria-hidden="true">Foto a fornecer</span>
-        <figcaption>{q.titulo}</figcaption>
-      </figure>
-    ))}
-  </div>
+  {quadros.length > 0 && (
+    <div class="quadros" data-n={quadros.length}>
+      {quadros.map((q) => (
+        <figure class={`moldura ${q.classe}`} data-revelar data-luz>
+          <Foto nome={q.nome} sizes={q.sizes} class="chapa" />
+          <figcaption>{q.titulo}</figcaption>
+        </figure>
+      ))}
+    </div>
+  )}
 
   <div class="epis">
     <h3>Proteção em cada serviço</h3>
-    <p class="pendente">Exemplos ilustrativos; lista real a confirmar com a empresa</p>
+    <p class="epis-texto">O equipamento muda com a atividade: trabalho em altura, parte elétrica, câmara frigorífica.</p>
     <ul class="lista-epis">
       {epis.map((e) => <li data-luz><span class="ponto" aria-hidden="true"></span>{e}</li>)}
     </ul>
@@ -73,44 +73,12 @@ const epis = ['Capacete', 'Luvas isolantes', 'Óculos de proteção', 'Protetor 
   }
   .q1 { grid-column: 1 / span 7; grid-row: span 2; min-height: clamp(360px, 42vw, 640px); }
   .q2, .q3 { grid-column: 8 / span 5; }
+  .quadros[data-n="1"] .q1 { grid-column: 1 / -1; grid-row: auto; min-height: clamp(320px, 38vw, 560px); }
+  .quadros[data-n="2"] .q1 { grid-row: auto; }
+  .quadros[data-n="2"] .q2 { grid-column: 8 / span 5; min-height: clamp(360px, 42vw, 640px); }
   .moldura :global(.chapa) { position: absolute; inset: 0; transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1); }
   .moldura:hover :global(.chapa) { transform: scale(1.03); }
 
-  /* marcas de enquadramento, só enquanto a foto não chegou */
-  .marcas { display: none; position: absolute; inset: 18px; z-index: 2; pointer-events: none; }
-  .moldura:has(:global(.foto-vazia)) .marcas { display: block; }
-  .marcas::before, .marcas::after {
-    content: "";
-    position: absolute;
-    width: 26px;
-    height: 26px;
-    border: 0 solid var(--papel);
-    opacity: 0.55;
-    transition: opacity 0.3s, transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
-  }
-  .marcas::before { left: 0; top: 0; border-width: 1.5px 0 0 1.5px; }
-  .marcas::after { right: 0; bottom: 0; border-width: 0 1.5px 1.5px 0; }
-  .moldura:hover .marcas::before { opacity: 1; transform: translate(-5px, -5px); }
-  .moldura:hover .marcas::after { opacity: 1; transform: translate(5px, 5px); }
-
-  /* mira de foco no centro do quadro vazio */
-  .alvo { display: none; position: absolute; z-index: 2; left: 50%; top: 46%; width: 72px; height: 72px; margin: -36px 0 0 -36px; border: 1.5px solid rgb(233 236 241 / 0.4); border-radius: 50%; pointer-events: none; transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1), border-color 0.3s; }
-  .alvo::before, .alvo::after { content: ""; position: absolute; background: rgb(233 236 241 / 0.4); }
-  .alvo::before { left: 50%; top: -10px; bottom: -10px; width: 1.5px; margin-left: -0.75px; }
-  .alvo::after { top: 50%; left: -10px; right: -10px; height: 1.5px; margin-top: -0.75px; }
-  .moldura:has(:global(.foto-vazia)) .alvo { display: block; }
-  .moldura:hover .alvo { transform: translate(calc(var(--nx, 0) * 40px), calc(var(--ny, 0) * 28px)) scale(1.2); border-color: var(--sinal); }
-  .nota {
-    position: absolute;
-    z-index: 2;
-    top: 26px;
-    right: 28px;
-    font: 500 11px var(--mono);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: #9DA4AF;
-  }
-  .moldura:not(:has(:global(.foto-vazia))) .nota { display: none; }
   figcaption {
     position: absolute;
     z-index: 2;
@@ -126,7 +94,8 @@ const epis = ['Capacete', 'Luvas isolantes', 'Óculos de proteção', 'Protetor 
   .q1 figcaption { font-size: clamp(22px, 2.4vw, 36px); }
 
   /* ---------- EPIs ---------- */
-  .epis { margin-top: clamp(48px, 6vw, 96px); display: grid; gap: var(--e3); }
+  .epis { margin-top: clamp(40px, 5vw, 80px); display: grid; gap: var(--e3); }
+  .epis-texto { max-width: 52ch; color: var(--medio); }
   h3 { font-size: clamp(22px, 2vw, 32px); font-stretch: 112%; }
   .lista-epis {
     display: grid;
@@ -164,11 +133,10 @@ const epis = ['Capacete', 'Luvas isolantes', 'Óculos de proteção', 'Protetor 
   @media (max-width: 560px) {
     .lista-epis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .lista-epis li { min-height: 72px; padding: var(--e3) var(--e4); font-size: 15px; }
-    figcaption { left: 18px; right: 52px; bottom: 16px; }
-    .marcas { inset: 12px; }
+    figcaption { left: 18px; right: 18px; bottom: 16px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .moldura :global(.chapa), .marcas::before, .marcas::after, .alvo, .lista-epis li, .ponto { transition: none; }
+    .moldura :global(.chapa), .lista-epis li, .ponto { transition: none; }
     .moldura:hover :global(.chapa) { transform: none; }
   }
 </style>
