@@ -31,7 +31,7 @@ const linhas = [
       </div>
     </div>
 
-    <figure class="placa" data-revelar>
+    <figure class="placa" data-revelar data-luz data-inclinar>
       <span class="rebite r1" aria-hidden="true"></span>
       <span class="rebite r2" aria-hidden="true"></span>
       <span class="rebite r3" aria-hidden="true"></span>
@@ -93,6 +93,9 @@ const linhas = [
     background:
       repeating-linear-gradient(90deg, rgb(255 255 255 / 0.07) 0 1px, transparent 1px 3px),
       linear-gradient(125deg, #CDD1D3 0%, #A3A9AD 38%, #D7DADC 52%, #A7ADB1 70%, #C4C8CA 100%);
+    --luz-cor: rgb(255 255 255 / 0.5);
+    transform: perspective(1000px) rotateX(calc(var(--ny, 0) * -8deg)) rotateY(calc(var(--nx, 0) * 10deg));
+    transition: transform 0.25s ease-out;
     border-radius: 6px;
     box-shadow:
       inset 0 0 0 1px rgb(255 255 255 / 0.5),

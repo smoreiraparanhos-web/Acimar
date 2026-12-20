@@ -30,7 +30,7 @@ const registros = [
     {registros.map((r, i) => (
       <li class={`registro r${i + 1}`} data-revelar>
         <figure>
-          <div class="quadro" aria-hidden="true">
+          <div class="quadro" aria-hidden="true" data-luz>
             <span class="quadro-nota">Foto a fornecer</span>
             <div class="quadro-desenho"><Area nome={r.desenho as any} /></div>
           </div>
@@ -108,7 +108,8 @@ const registros = [
   .quadro-desenho {
     width: 74%;
     color: #4A515B;
-    transition: color 0.4s, transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+    translate: calc(var(--nx, 0) * 16px) calc(var(--ny, 0) * 10px);
+    transition: color 0.4s, transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1), translate 0.3s ease-out;
   }
   .r1 .quadro-desenho { width: 70%; }
   .registro:hover .quadro-desenho { color: var(--grafite); transform: scale(1.04); }

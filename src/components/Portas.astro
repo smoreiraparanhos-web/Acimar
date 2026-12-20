@@ -7,6 +7,9 @@
  */
 import { areas } from '../data/empresa.js';
 import Icone from './Icone.astro';
+import Area from './desenhos/Area.astro';
+
+const desenhoDe: Record<string, string> = { refrigeracao: 'camara', eletrica: 'disjuntor', hidraulica: 'registro', obras: 'perfil' };
 
 const total = areas.reduce((soma, area) => soma + area.especialidades.length, 0);
 const numeral = ['zero', 'uma', 'duas', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove', 'dez'];
@@ -29,12 +32,13 @@ const assunto: Record<string, string> = {
 
   <ol class="pecas">
     {areas.map((area) => (
-      <li class="peca" id={`area-${area.id}`}>
+      <li class="peca" id={`area-${area.id}`} data-previa>
         <h3>{area.nome}</h3>
         <ul class="lista">
           {area.especialidades.map((e) => <li>{e}</li>)}
         </ul>
         <span class="simbolo"><Icone nome={area.icone as any} /></span>
+        <span class="mini" aria-hidden="true"><Area nome={desenhoDe[area.id] as any} /></span>
         <a class="acesso" href="#contato" data-area={area.nome}>
           <span class="so-leitor">Falar sobre {assunto[area.id]}</span>
           <svg width="28" height="16" viewBox="0 0 28 16" aria-hidden="true"><path d="M0 8h26M19 1l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" /></svg>
@@ -82,6 +86,26 @@ const assunto: Record<string, string> = {
     overflow-wrap: anywhere;
   }
   .lista { display: grid; gap: 4px; color: var(--medio); font-size: clamp(15px, 0.3vw + 14px, 17px); line-height: 1.4; }
+  /* desenho que acompanha o mouse sobre a linha (src/scripts/movimento.js, função previa) */
+  .mini {
+    position: absolute;
+    z-index: 1;
+    left: min(var(--px, 60%), calc(100% - 270px));
+    top: var(--py, 50%);
+    width: 240px;
+    padding: 14px;
+    color: var(--papel);
+    background: var(--grafite);
+    border: 1px solid var(--linha-escura);
+    box-shadow: 0 18px 40px rgb(0 0 0 / 0.35);
+    pointer-events: none;
+    opacity: 0;
+    transform: translate(28px, -50%) scale(0.92);
+    transition: opacity 0.25s, transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .mini :global(.desenho) { display: block; width: 100%; height: auto; }
+  .peca:hover .mini { opacity: 1; transform: translate(28px, -50%); }
+  @media (hover: none), (max-width: 900px) { .mini { display: none; } }
   .simbolo { justify-self: end; transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1); }
   .simbolo :global(.icone) { width: 44px; height: 44px; }
   .peca:hover .simbolo, .peca:focus-within .simbolo { transform: rotate(-8deg) scale(1.08); }
