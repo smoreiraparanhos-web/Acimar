@@ -85,7 +85,7 @@ export function iniciarRaio() {
       secao.classList.add('sem-3d');
       return;
     }
-    let dpr = Math.min(window.devicePixelRatio || 1, window.innerWidth < 700 ? 1.5 : 2);
+    let dpr = Math.min(window.devicePixelRatio || 1, window.innerWidth < 700 ? 1.25 : 1.5);
     const medir = () => {
       const r = palco.getBoundingClientRect();
       cena.redimensionar(Math.max(1, Math.round(r.width)), Math.max(1, Math.round(r.height)), dpr);
@@ -212,8 +212,8 @@ export function iniciarRaio() {
       notas();
       // se a máquina não acompanha, baixa a resolução uma vez
       media += (dt - media) * 0.05;
-      lentos = media > 0.034 ? lentos + 1 : 0;
-      if (lentos > 90 && dpr > 1) { dpr = 1; medir(); lentos = 0; }
+      lentos = media > 0.024 ? lentos + 1 : 0;
+      if (lentos > 45 && dpr > 1) { dpr = 1; medir(); lentos = 0; }
       requestAnimationFrame(quadro);
     };
     const iniciar = () => { if (!rodando) { rodando = true; ultimo = performance.now(); requestAnimationFrame(quadro); } };

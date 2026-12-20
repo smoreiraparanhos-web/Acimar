@@ -209,8 +209,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .titulo-forte.dividido .pt-i {
   display: inline-block;
   transform: translateY(112%);
-  transition: transform 0.9s cubic-bezier(0.2, 0.8, 0.1, 1);
-  transition-delay: calc(var(--i) * 70ms);
+  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.1, 1);
+  transition-delay: calc(var(--i) * 35ms);
 }
 .titulo-forte.dividido.entrou .pt-i { transform: none; }
 /* brilho que segue o mouse dentro das letras (movimento.js, luzNosTitulos) */
@@ -323,13 +323,13 @@ svg text {
   html.js [data-revelar] .traco {
     stroke-dasharray: 1;
     stroke-dashoffset: 1;
-    transition: stroke-dashoffset 1.6s cubic-bezier(0.65, 0, 0.35, 1);
+    transition: stroke-dashoffset 0.9s cubic-bezier(0.65, 0, 0.35, 1);
   }
   html.js [data-revelar].visivel .traco { stroke-dashoffset: 0; }
   html.js [data-revelar] .surge {
     opacity: 0;
     transform: translateY(16px);
-    transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+    transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
   }
   html.js [data-revelar].visivel .surge { opacity: 1; transform: none; }
 }

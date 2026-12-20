@@ -117,7 +117,7 @@ export function iniciarCircuitos() {
       g.fillStyle = gr;
       g.fillRect(0, 0, w, h);
     }
-    if (raio !== alvo.r || alvo.r > 0) quadro = requestAnimationFrame(desenhar);
+    if (raio !== alvo.r) quadro = requestAnimationFrame(desenhar);
   };
   const pedir = () => { if (!quadro) quadro = requestAnimationFrame(desenhar); };
 

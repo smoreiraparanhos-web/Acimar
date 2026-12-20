@@ -14,6 +14,6 @@ export function iniciarRevelar() {
       entrada.target.classList.add('visivel');
       observador.unobserve(entrada.target);
     }
-  }, { rootMargin: '0px 0px -12% 0px', threshold: 0.15 });
+  }, { rootMargin: '0px 0px 6% 0px', threshold: 0 });
   alvos.forEach((el) => observador.observe(el));
 }
