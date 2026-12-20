@@ -49,7 +49,7 @@ function titulos() {
       e.target.classList.add('entrou');
       observador.unobserve(e.target);
     }
-  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.2 });
+  }, { rootMargin: '0px 0px 6% 0px', threshold: 0 });
   alvos.forEach((h) => observador.observe(h));
 }
 
