@@ -16,8 +16,8 @@ export function iniciarMovimento() {
     anel();
     luz();
     previa();
-    luzNosTitulos();
   }
+  luzNosTitulos();
 }
 
 // Só títulos feitos de texto puro são divididos; os demais ficam como estão.
@@ -169,10 +169,16 @@ function luzNosTitulos() {
       }
     }
   };
-  addEventListener('pointermove', (e) => {
-    if (e.pointerType !== 'mouse') return;
+  const apontar = (e) => {
     x = e.clientX; y = e.clientY;
     if (!quadro) quadro = requestAnimationFrame(pintar);
-  }, { passive: true });
+  };
+  addEventListener('pointermove', apontar, { passive: true });
+  // no celular o brilho aparece sob o dedo ao tocar e some logo depois
+  let fim = 0;
+  addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') { clearTimeout(fim); apontar(e); } }, { passive: true });
+  const soltar = (e) => { if (e.pointerType !== 'touch') return; clearTimeout(fim); fim = setTimeout(() => { x = y = -9999; if (!quadro) quadro = requestAnimationFrame(pintar); }, 900); };
+  addEventListener('pointerup', soltar, { passive: true });
+  addEventListener('pointercancel', soltar, { passive: true });
   document.documentElement.addEventListener('pointerleave', () => { x = y = -9999; if (!quadro) quadro = requestAnimationFrame(pintar); });
 }

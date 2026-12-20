@@ -176,7 +176,7 @@ const assunto: Record<string, string> = {
     @keyframes pulsar-guia { 0% { opacity: 0.8; transform: scale(1); } 100% { opacity: 0; transform: scale(3.2); } }
   }
   @media (max-width: 900px) {
-    .guia, .partes { display: none; }
+    .guia { display: none; }
   }
   @media (min-width: 901px) {
     /* o painel deixa de ser um bloco no canto: a ficha da camada flutua perto da peça */
@@ -312,5 +312,7 @@ const assunto: Record<string, string> = {
     .parte.ponto .parte-ponto { animation: pulsar-ponto 2.4s ease-out infinite; }
     @keyframes pulsar-ponto { 0% { box-shadow: 0 0 0 0 rgb(47 91 255 / 0.55); } 100% { box-shadow: 0 0 0 14px rgb(47 91 255 / 0); } }
   }
-  @media (max-width: 900px) { .raio .parte { display: none; } }
+  @media (max-width: 900px) {
+    .parte-nome { font-size: 11px; padding: 4px 8px; }
+  }
 </style>

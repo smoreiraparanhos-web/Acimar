@@ -5,6 +5,7 @@
 const PASSO = 28;      // tamanho da malha, em px
 const BLOCO = 28 * 24; // lado do azulejo
 const RAIO = 250;
+const RAIO_TOQUE = 150;
 
 // gerador pseudoaleatório com semente fixa: o desenho é sempre o mesmo
 function semente(n) {
@@ -63,10 +64,8 @@ function azulejo(cor, escala, dados) {
 }
 
 export function iniciarCircuitos() {
-  const ok = matchMedia('(hover: hover) and (pointer: fine)').matches
-    && matchMedia('(min-width: 900px)').matches
-    && !matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (!ok) return;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const toque = matchMedia('(hover: none)').matches;
 
   const tela = document.createElement('canvas');
   tela.className = 'circuitos-cam';
@@ -122,21 +121,30 @@ export function iniciarCircuitos() {
   const pedir = () => { if (!quadro) quadro = requestAnimationFrame(desenhar); };
 
   const SEM = '#inicio, #instalacao, .cabecalho, .menu';
-  addEventListener('pointermove', (e) => {
-    if (e.pointerType !== 'mouse') return;
+  const mover = (e) => {
     const el = e.target instanceof Element ? e.target : null;
     alvo.x = e.clientX; alvo.y = e.clientY;
     const secao = el?.closest('section, footer');
     const proibido = !secao || el.closest(SEM);
     const sobreControle = el?.closest('a, button, input, textarea, select, [data-cursor]');
-    alvo.r = proibido ? 0 : sobreControle ? RAIO * 0.45 : RAIO;
+    const base = e.pointerType === 'mouse' ? RAIO : RAIO_TOQUE;
+    alvo.r = proibido ? 0 : sobreControle ? base * 0.45 : base;
     if (!proibido) {
       const escura = secao.matches('.secao-escura, .rodape, footer, .raio, .corte');
       alvo.fundoEscuro = escura;
       if (escura !== fundoAnterior) { fundoAnterior = escura; tela.dataset.fundo = escura ? 'escuro' : 'claro'; }
     }
     pedir();
-  }, { passive: true });
+  };
+  addEventListener('pointermove', mover, { passive: true });
   document.documentElement.addEventListener('pointerleave', () => { alvo.r = 0; pedir(); });
+  if (toque) {
+    // no celular não há ponteiro parado: o toque faz os circuitos aparecerem sob o dedo e esmaecerem depois
+    let fim = 0;
+    addEventListener('pointerdown', (e) => { clearTimeout(fim); mover(e); }, { passive: true });
+    const soltar = () => { clearTimeout(fim); fim = setTimeout(() => { alvo.r = 0; pedir(); }, 700); };
+    addEventListener('pointerup', soltar, { passive: true });
+    addEventListener('pointercancel', soltar, { passive: true });
+  }
   addEventListener('scroll', () => { if (raio > 1) pedir(); }, { passive: true });
 }

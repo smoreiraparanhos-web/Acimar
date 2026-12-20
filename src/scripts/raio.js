@@ -136,12 +136,12 @@ export function iniciarRaio() {
       cena.destacar(perto ? perto.a.camada : null);
       for (const p of partes) {
         let cls = '';
-        if (!compacto && p.a.visivel) {
+        if (p.a.visivel) {
           if (estado === 0) cls = p === perto ? 'mostra' : 'ponto';
           else if (p.a.estado === estado) cls = 'mostra';
         }
         // perto da borda direita, o nome passa para o lado esquerdo do ponto
-        if (cls && p.a.x > palco.clientWidth - 240) cls += ' esq';
+        if (cls && p.a.x > palco.clientWidth - (compacto ? palco.clientWidth * 0.5 : 240)) cls += ' esq';
         if (cls !== p.cls) { p.el.className = cls ? `parte ${cls}` : 'parte'; p.cls = cls; }
         if (cls) {
           p.el.style.setProperty('--x', `${p.a.x.toFixed(1)}px`);
