@@ -12,11 +12,11 @@ import { empresa, areas } from '../data/empresa.js';
 
 const linhas = ['Acimar', 'Marins'];
 const chaves = [{ id: 'geral', nome: 'Visão geral' }, ...areas.map((a) => ({ id: a.id, nome: a.nome }))];
-const complemento: Record<string, string> = {
-  refrigeracao: 'de refrigeração',
-  eletrica: 'de elétrica',
-  hidraulica: 'de hidráulica',
-  obras: 'de obras',
+const assunto: Record<string, string> = {
+  refrigeracao: 'refrigeração',
+  eletrica: 'elétrica',
+  hidraulica: 'hidráulica',
+  obras: 'obras e estruturas',
 };
 ---
 <section class="raio secao-escura" id="inicio" aria-labelledby="raio-titulo" data-raio>
@@ -36,7 +36,7 @@ const complemento: Record<string, string> = {
         <div class="estagio ativo" data-estagio="0">
           <p class="oferta">Refrigeração, elétrica, hidráulica e obras para indústrias, comércios e residências.</p>
           <div class="botoes">
-            <a class="btn" href="#orcamento">Pedir orçamento</a>
+            <a class="btn" href="#contato">Entrar em contato</a>
             <a class="btn btn-linha" href="#especialidades">Ver especialidades</a>
           </div>
         </div>
@@ -47,7 +47,7 @@ const complemento: Record<string, string> = {
             <ul class="lista">
               {area.especialidades.map((e) => <li>{e}</li>)}
             </ul>
-            <a class="btn" href="#orcamento" data-area={area.nome}>Pedir orçamento {complemento[area.id]}</a>
+            <a class="btn" href="#contato" data-area={area.nome}>Falar sobre {assunto[area.id]}</a>
           </div>
         ))}
       </div>
@@ -93,7 +93,26 @@ const complemento: Record<string, string> = {
     transform-origin: 0 0;
     transition: transform 0.9s cubic-bezier(0.6, 0, 0.2, 1);
   }
-  .nome { display: block; font-size: min(12.6vw, 22svh); }
+  /* O nome ganha vida sem mudar de forma: um brilho segue o ponteiro (--mx e --my,
+     gravados por src/scripts/raio.js) e, de tempos em tempos, uma passada de luz o cruza. */
+  .nome {
+    display: block;
+    font-size: min(12.6vw, 22svh);
+    background:
+      radial-gradient(circle 2.2em at var(--mx, -50%) var(--my, -50%), #7C97FF 0, rgb(233 236 241 / 0) 100%),
+      linear-gradient(105deg, transparent 44%, #8FA8FF 50%, transparent 56%) 130% 0 / 260% 100% no-repeat,
+      var(--papel);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .nome { animation: passada 9s ease-in-out infinite; }
+    @keyframes passada {
+      0%, 55% { background-position: 0 0, 130% 0, 0 0; }
+      100% { background-position: 0 0, -30% 0, 0 0; }
+    }
+  }
   .linha {
     display: block;
     font-weight: 900;

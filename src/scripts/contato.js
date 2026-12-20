@@ -1,22 +1,19 @@
-// Ficha de orçamento: monta a mensagem com os campos preenchidos, mostra o
+// Ficha de contato: monta a mensagem com os campos preenchidos, mostra o
 // resultado na própria ficha e abre a conversa no WhatsApp. Quem está no
 // computador sem WhatsApp pode copiar a mensagem.
-export function iniciarOrcamento() {
-  const ficha = document.querySelector('[data-orcamento]');
+export function iniciarContato() {
+  const ficha = document.querySelector('[data-contato]');
   if (!ficha) return;
   const resumo = ficha.querySelector('[data-resumo]');
+  // Espelho visual da mensagem, ao lado da ficha em telas largas.
+  const conversa = document.querySelector('[data-conversa]');
+  const balao = document.querySelector('[data-conversa-texto]');
   const botaoCopiar = ficha.querySelector('[data-copiar]');
   const status = ficha.querySelector('[data-copia-status]');
   const grupoServicos = ficha.querySelector('#f-servicos');
   const caixas = [...ficha.querySelectorAll('input[name="servicos"]')];
-  const dataVisita = ficha.elements.data;
   const { numero, saudacao } = ficha.dataset;
   const obrigatorios = [...ficha.querySelectorAll('[required]')];
-
-  // A visita não pode ser sugerida para uma data passada.
-  const hoje = new Date();
-  hoje.setMinutes(hoje.getMinutes() - hoje.getTimezoneOffset());
-  dataVisita.min = hoje.toISOString().slice(0, 10);
 
   // Links de área (cartões das especialidades) já chegam com os serviços da área marcados.
   document.addEventListener('click', (evento) => {
@@ -33,23 +30,16 @@ export function iniciarOrcamento() {
   };
   const servicos = () => caixas.filter((c) => c.checked).map((c) => c.value);
 
-  const visita = () => {
-    const partes = [];
-    if (valor('data')) partes.push(valor('data').split('-').reverse().join('/'));
-    if (valor('periodo') && valor('periodo') !== 'Qualquer horário') partes.push(valor('periodo').toLowerCase());
-    return partes.join(', ');
-  };
-
   const mensagem = () => {
     const linhas = [
       saudacao,
       '',
       `Nome: ${valor('nome') || '—'}`,
+      ...(valor('empresa') ? [`Empresa: ${valor('empresa')}`] : []),
       `Cliente: ${valor('cliente')}`,
       `Serviços: ${servicos().join('; ') || '—'}`,
       `Situação: ${valor('situacao')}`,
     ];
-    if (visita()) linhas.push(`Visita técnica sugerida: ${visita()}`);
     if (valor('cidade')) linhas.push(`Cidade: ${valor('cidade')}`);
     linhas.push(`Descrição: ${valor('descricao') || '—'}`);
     return linhas.join('\n');
@@ -63,8 +53,15 @@ export function iniciarOrcamento() {
   const marcarServicos = (comErro) => marcarErro(grupoServicos, comErro);
 
   const atualizar = () => {
-    resumo.value = mensagem();
+    const texto = mensagem();
+    resumo.value = texto;
     status.textContent = '';
+    if (balao && balao.textContent !== texto) {
+      balao.textContent = texto;
+      balao.classList.remove('nova');
+      void balao.offsetWidth; // reinicia a animação a cada mudança
+      balao.classList.add('nova');
+    }
   };
 
   ficha.addEventListener('input', (e) => {
@@ -107,5 +104,6 @@ export function iniciarOrcamento() {
   }
 
   ficha.hidden = false;
+  if (conversa) conversa.hidden = false;
   atualizar();
 }

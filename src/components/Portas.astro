@@ -2,7 +2,7 @@
 /**
  * Folha de especialidades como lista de peças, a tabela de uma prancha de
  * montagem: uma linha por área, com referência, especialidades e acesso direto
- * ao pedido de orçamento já com a área escolhida (src/scripts/orcamento.js).
+ * ao contato já com a área escolhida (src/scripts/contato.js).
  * A linha inteira responde ao ponteiro e ao foco do teclado.
  */
 import { areas } from '../data/empresa.js';
@@ -12,11 +12,11 @@ const total = areas.reduce((soma, area) => soma + area.especialidades.length, 0)
 const numeral = ['zero', 'uma', 'duas', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove', 'dez'];
 const porExtenso = (n: number) => numeral[n] ?? String(n);
 const capitalizar = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-const complemento: Record<string, string> = {
-  refrigeracao: 'de refrigeração',
-  eletrica: 'de elétrica',
-  hidraulica: 'de hidráulica',
-  obras: 'de obras',
+const assunto: Record<string, string> = {
+  refrigeracao: 'refrigeração',
+  eletrica: 'elétrica',
+  hidraulica: 'hidráulica',
+  obras: 'obras e estruturas',
 };
 ---
 <section class="secao secao-escura portas" id="especialidades" aria-labelledby="especialidades-titulo">
@@ -24,20 +24,19 @@ const complemento: Record<string, string> = {
     <h2 class="titulo-secao titulo-forte" id="especialidades-titulo">
       {capitalizar(porExtenso(total))} especialidades em {porExtenso(areas.length)} áreas.
     </h2>
-    <p class="intro">Instalação, manutenção e obra reunidas em uma só empresa: o cliente trata com um único interlocutor do orçamento à entrega.</p>
+    <p class="intro">Instalação, manutenção e obra reunidas em uma só empresa: o cliente trata com um único interlocutor do início ao fim do serviço.</p>
   </div>
 
   <ol class="pecas">
-    {areas.map((area, i) => (
+    {areas.map((area) => (
       <li class="peca" id={`area-${area.id}`}>
-        <p class="ref" aria-hidden="true">A-{String(i + 1).padStart(2, '0')}</p>
         <h3>{area.nome}</h3>
         <ul class="lista">
           {area.especialidades.map((e) => <li>{e}</li>)}
         </ul>
         <span class="simbolo"><Icone nome={area.icone as any} /></span>
-        <a class="acesso" href="#orcamento" data-area={area.nome}>
-          <span class="so-leitor">Pedir orçamento {complemento[area.id]}</span>
+        <a class="acesso" href="#contato" data-area={area.nome}>
+          <span class="so-leitor">Falar sobre {assunto[area.id]}</span>
           <svg width="28" height="16" viewBox="0 0 28 16" aria-hidden="true"><path d="M0 8h26M19 1l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" /></svg>
         </a>
       </li>
@@ -54,7 +53,7 @@ const complemento: Record<string, string> = {
   .peca {
     position: relative;
     display: grid;
-    grid-template-columns: 72px minmax(0, 5fr) minmax(0, 4fr) 64px 56px;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) 64px 56px;
     align-items: center;
     gap: var(--e3) clamp(16px, 2.4vw, 40px);
     padding: clamp(20px, 2.4vw, 36px) clamp(12px, 1.4vw, 20px);
@@ -72,9 +71,8 @@ const complemento: Record<string, string> = {
   }
   .peca:hover, .peca:focus-within { background: var(--papel); color: var(--grafite); }
   .peca:hover::before, .peca:focus-within::before { width: 8px; }
-  .peca:hover .lista, .peca:focus-within .lista, .peca:hover .ref, .peca:focus-within .ref { color: var(--grafite); }
+  .peca:hover .lista, .peca:focus-within .lista { color: var(--grafite); }
 
-  .ref { font: 500 13px/1.4 var(--mono); letter-spacing: 0.08em; color: var(--medio); }
   h3 {
     font-size: clamp(26px, 3.5vw, 54px);
     font-weight: 900;
@@ -100,8 +98,7 @@ const complemento: Record<string, string> = {
   }
   @media (max-width: 900px) {
     .cab { grid-template-columns: minmax(0, 1fr); }
-    .peca { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "ref simbolo" "nome simbolo" "lista acesso"; row-gap: 10px; }
-    .ref { grid-area: ref; }
+    .peca { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "nome simbolo" "lista acesso"; row-gap: 10px; }
     h3 { grid-area: nome; }
     .lista { grid-area: lista; }
     .simbolo { grid-area: simbolo; align-self: start; }

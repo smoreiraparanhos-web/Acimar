@@ -89,7 +89,20 @@ export function iniciarRaio() {
     cena.definirEstado(estado);
     secao.classList.add('pronto');
 
+    // o brilho do nome acompanha o ponteiro, na escala própria do nome
+    const nome = secao.querySelector('.nome');
+    const brilho = (e) => {
+      const n = nome.getBoundingClientRect();
+      const escala = n.width / nome.offsetWidth || 1;
+      nome.style.setProperty('--mx', `${(e.clientX - n.left) / escala}px`);
+      nome.style.setProperty('--my', `${(e.clientY - n.top) / escala}px`);
+    };
+    if (nome && !reduzido) {
+      palco.addEventListener('pointerleave', () => { nome.style.removeProperty('--mx'); nome.style.removeProperty('--my'); });
+    }
+
     palco.addEventListener('pointermove', (e) => {
+      if (nome && !reduzido) brilho(e);
       const r = palco.getBoundingClientRect();
       cena.definirPonteiro(((e.clientX - r.left) / r.width) * 2 - 1, ((e.clientY - r.top) / r.height) * 2 - 1);
       if (reduzido) cena.desenhar();

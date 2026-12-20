@@ -1,37 +1,46 @@
 ---
 /**
- * Ficha de orçamento. O script (src/scripts/orcamento.js) monta a mensagem
+ * Ficha de contato. O script (src/scripts/contato.js) monta a mensagem
  * com os dados preenchidos e abre o WhatsApp. Sem JavaScript, a ficha fica
  * oculta e o link direto para a conversa continua disponível.
  */
 import { areas, segmentos, linkWhatsApp, empresa } from '../data/empresa.js';
 
 const situacoes = ['Equipamento parado', 'Funcionando com defeito', 'Serviço planejado'];
-const periodos = ['Qualquer horário', 'Manhã', 'Tarde'];
-const saudacao = 'Olá! Gostaria de pedir um orçamento.';
+const saudacao = 'Olá, gostaria de falar sobre um serviço.';
 ---
-<section class="secao secao-orcamento" id="orcamento" aria-labelledby="orcamento-titulo">
+<section class="secao secao-contato" id="contato" aria-labelledby="contato-titulo">
   <div class="grade">
     <div class="texto">
-      <h2 class="titulo-secao titulo-forte" id="orcamento-titulo">Solicite um orçamento.</h2>
+      <h2 class="titulo-secao titulo-forte" id="contato-titulo">Entre em contato.</h2>
       <p class="intro">As informações seguem por WhatsApp, organizadas para a análise técnica.</p>
       <p class="direto">
         Prefere conversar diretamente?{' '}
         <a href={linkWhatsApp(saudacao)} rel="noopener" data-whatsapp-direto>Abrir conversa no WhatsApp</a>
       </p>
       {empresa.previa && <p class="pendente nota">Número de teste nesta prévia; o número oficial será confirmado</p>}
+
+      <!-- Espelho visual da mensagem (a versão acessível fica na ficha) -->
+      <div class="conversa" aria-hidden="true" hidden data-conversa>
+        <p class="conversa-cab"><span>Mensagem para a Acimar</span><span class="conversa-ponto"></span></p>
+        <p class="conversa-balao" data-conversa-texto></p>
+      </div>
     </div>
 
-    <form class="ficha" novalidate hidden data-orcamento data-numero={empresa.whatsapp} data-saudacao={saudacao}>
+    <form class="ficha" novalidate hidden data-contato data-numero={empresa.whatsapp} data-saudacao={saudacao}>
       <div class="ficha-cab" aria-hidden="true">
-        <span>Ficha de solicitação</span>
-        <span>F-01</span>
+        <span>Ficha de contato</span>
       </div>
 
       <div class="campo">
         <label for="f-nome">Nome</label>
         <input id="f-nome" name="nome" type="text" autocomplete="name" required maxlength="80" aria-describedby="f-nome-erro">
         <p class="erro" id="f-nome-erro" hidden>Informe o nome para contato.</p>
+      </div>
+
+      <div class="campo">
+        <label for="f-empresa">Empresa <span class="opcional">opcional</span></label>
+        <input id="f-empresa" name="empresa" type="text" autocomplete="organization" maxlength="80">
       </div>
 
       <fieldset class="campo">
@@ -73,19 +82,6 @@ const saudacao = 'Olá! Gostaria de pedir um orçamento.';
         </select>
       </div>
 
-      <div class="duas">
-        <div class="campo">
-          <label for="f-data">Visita técnica <span class="opcional">data sugerida, opcional</span></label>
-          <input id="f-data" name="data" type="date">
-        </div>
-        <div class="campo">
-          <label for="f-periodo">Período</label>
-          <select id="f-periodo" name="periodo">
-            {periodos.map((s) => <option>{s}</option>)}
-          </select>
-        </div>
-      </div>
-
       <div class="campo">
         <label for="f-cidade">Cidade <span class="opcional">opcional</span></label>
         <input id="f-cidade" name="cidade" type="text" autocomplete="address-level2" maxlength="60">
@@ -100,7 +96,7 @@ const saudacao = 'Olá! Gostaria de pedir um orçamento.';
 
       <div class="resumo">
         <p class="resumo-titulo" id="f-resumo-titulo">Mensagem</p>
-        <output class="resumo-texto" for="f-nome f-servicos f-situacao f-data f-periodo f-cidade f-descricao" aria-labelledby="f-resumo-titulo" data-resumo></output>
+        <output class="resumo-texto" for="f-nome f-empresa f-servicos f-situacao f-cidade f-descricao" aria-labelledby="f-resumo-titulo" data-resumo></output>
       </div>
 
       <div class="acoes">
@@ -113,7 +109,7 @@ const saudacao = 'Olá! Gostaria de pedir um orçamento.';
 </section>
 
 <style>
-  /* "Orçamento." é a palavra mais longa da coluna: o tamanho acompanha a largura dela */
+  /* "Contato." é a palavra mais longa da coluna: o tamanho acompanha a largura dela */
   h2.titulo-secao.titulo-forte { font-size: min(clamp(30px, 3.7vw, 56px), 7vw); }
   .grade {
     display: grid;
@@ -126,6 +122,40 @@ const saudacao = 'Olá! Gostaria de pedir um orçamento.';
   .direto { margin-top: var(--e5); }
   .direto a { font-weight: 700; color: var(--cobre); text-underline-offset: 3px; }
   .nota { margin-top: var(--e5); }
+
+  /* A mensagem toma forma enquanto a ficha é preenchida, ao lado da ficha. */
+  .conversa { display: none; margin-top: var(--e6); background: var(--grafite); color: var(--papel); border: 1px solid var(--grafite); }
+  .conversa-cab {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px var(--e4);
+    border-bottom: 1px solid var(--linha-escura);
+    font: 500 12px var(--mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--texto-escuro);
+  }
+  .conversa-ponto { width: 8px; height: 8px; background: var(--sinal); }
+  .conversa-balao {
+    max-height: min(44svh, 420px);
+    overflow: auto;
+    margin: var(--e4);
+    padding: var(--e4);
+    background: var(--grafite-2);
+    border-left: 3px solid var(--sinal);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font: 400 13.5px/1.6 var(--mono);
+  }
+  .conversa-balao.nova { animation: nova 0.5s ease-out; }
+  @keyframes nova { from { background: #1B2750; } to { background: var(--grafite-2); } }
+  @media (min-width: 1101px) {
+    .conversa:not([hidden]) { display: block; }
+    /* na tela larga a prévia visual fica ao lado; a da ficha segue lida por leitores de tela */
+    .resumo { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); }
+  }
+  @media (prefers-reduced-motion: reduce) { .conversa-balao.nova { animation: none; } }
   /* Sem JavaScript, a ficha não teria como enviar: fica oculta. */
   .ficha[hidden] { display: none; }
 
@@ -218,7 +248,6 @@ const saudacao = 'Olá! Gostaria de pedir um orçamento.';
   .opcao input:checked + span { background: var(--grafite); border-color: var(--grafite); color: var(--papel); }
   .opcao input:focus-visible + span { outline: 2px solid var(--cobre); outline-offset: 2px; }
 
-  .duas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e5); }
 
   .resumo { border-top: 1px dashed var(--linha); padding-top: var(--e4); }
   .resumo-titulo {
@@ -243,7 +272,6 @@ const saudacao = 'Olá! Gostaria de pedir um orçamento.';
     .texto { position: static; }
   }
   @media (max-width: 560px) {
-    .duas { grid-template-columns: minmax(0, 1fr); }
     .acoes .btn { flex: 1 1 100%; }
   }
 </style>
